@@ -184,7 +184,7 @@ const STR = {
     Score:'النتيجة', Accuracy:'الدقة', 'Max combo':'أطول سلسلة', 'Top level':'أعلى مستوى', Best:'الأفضل', Perfect:'ممتاز', Great:'رائع', Good:'جيد', Miss:'فائت', 'Bonus moves':'حركات إضافية', 'Bonus points':'نقاط إضافية',
     tut:[['دُم','انقر الوسط: صوت عميق'],['تَك','انقر الحافة اليمنى: صوت حاد'],['كا','انقر الحافة اليسرى: نقرة أخف'],['مقصوم','دُم تَك – تَك دُم – تَك –'],['رولّ الأصابع','انقر بسرعة أثناء مرور شريط الرولّ'],['الدائرة','ارسم دائرة حول الطبلة']] },
 };
-let LANG = (() => { try { return localStorage.getItem('dh_lang') || (navigator.language||'').startsWith('ar') && 'ar' || 'en'; } catch { return 'en'; } })();
+let LANG = (() => { try { return localStorage.getItem('dh_lang') === 'ar' ? 'ar' : 'en'; } catch { return 'en'; } })();
 const tr = k => STR[LANG][k] ?? STR.en[k] ?? k;
 const FONT = () => LANG === 'ar' ? 'Cairo, system-ui, sans-serif' : 'Audiowide, "Trebuchet MS", system-ui, sans-serif';
 function applyLang(){
