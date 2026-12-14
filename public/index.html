@@ -669,10 +669,11 @@ function hit(lane){
     if (n.judged || n.lane !== lane) continue;
     const d = Math.abs(n.t - t);
     if (d < bd){ bd = d; best = n; }
-    if (n.t - t > WIN.good) break;
+    if (n.t - t > WIN.good*winK()) break;
   }
-  if (!best || bd > WIN.good) return; // free ornament, no penalty
-  const kind = bd <= WIN.perfect ? 'perfect' : bd <= WIN.great ? 'great' : 'good';
+  const k = winK();
+  if (!best || bd > WIN.good*k) return; // free ornament, no penalty
+  const kind = bd <= WIN.perfect*k ? 'perfect' : bd <= WIN.great*k ? 'great' : 'good';
   judge(best, kind);
   const L = layout();
   fx.push({ x: L.laneX(LANES.indexOf(lane)), y: L.hitY, c: LANE_COLOR[lane], t: performance.now(), big: kind==='perfect' });
@@ -683,7 +684,7 @@ const activePtr = new Map();
 cv.addEventListener('pointerdown', e => {
   e.preventDefault();
   const L = layout();
-  if (e.clientY < L.hitY - H*0.35) return;
+  if (e.clientY < L.hitY - H*(0.35 + 0.1*(zoneK - 1)/0.55)) return;
   const lane = LANES[Math.max(0, Math.min(2, Math.floor(e.clientX / L.laneW)))];
   activePtr.set(e.pointerId, { lane, ang: padAngle(e), sum:0, lastSwish:0 });
   hit(lane);
@@ -1069,8 +1070,13 @@ function drawLanes(L, t){
   g2.save(); g2.strokeStyle = '#fff'; g2.lineWidth = 2.5; g2.shadowColor = '#ff2fa0'; g2.shadowBlur = 18;
   g2.beginPath(); g2.moveTo(0,L.hitY); g2.lineTo(W,L.hitY); g2.stroke(); g2.shadowColor = '#fff'; g2.shadowBlur = 8; g2.stroke(); g2.restore();
 }
+// Targets start big and shrink as the level rises (Beginner -> Hard); timing windows widen with them.
+const ZONE_K = [1.55, 1.32, 1.14, 1], WIN_K = [1.35, 1.2, 1.08, 1];
+let zoneK = ZONE_K[0];
+function targetZoneK(){ return game && !game.tutorial ? ZONE_K[game.level] : 1.2; }
+const winK = () => game && !game.tutorial ? WIN_K[game.level] : 1;
 function noteRadius(lane, L){ return Math.min(L.laneW*0.36, 44) * (lane==='D' ? 1 : 0.78); }
-function barSize(lane, L){ const w = Math.min(L.laneW*(lane==='D' ? 0.72 : 0.6), lane==='D' ? 120 : 96); return [w, lane==='D' ? 18 : 15]; }
+function barSize(lane, L){ const w = Math.min(L.laneW*(lane==='D' ? 0.72 : 0.6)*zoneK, L.laneW*0.94, (lane==='D' ? 120 : 96)*zoneK); return [w, (lane==='D' ? 18 : 15)*(0.6 + 0.4*zoneK)]; }
 function drawNote(lane, x, y, r, alpha){
   const L = layout(), k = persp(y, L); let [w, h] = barSize(lane, L); w *= k; h *= k; x = px(x, y, L);
   g2.save(); g2.globalAlpha = alpha;
@@ -1210,7 +1216,7 @@ function drawPads(L, dt, t){
   g2.strokeStyle = rim; g2.beginPath(); g2.ellipse(cx, cy, rx*0.97, ry*0.93, 0, 0, Math.PI*2); g2.stroke(); g2.restore();
   // neon zone rings on the skin: Ka left, Doum centre (largest), Tek right
   for (const lane of LANES){
-    const [zx, zy] = zone(D, lane), rr = (lane === 'D' ? 0.3 : 0.17)*rx, p = pads[lane];
+    const [zx, zy] = zone(D, lane), rr = (lane === 'D' ? 0.3 : 0.17)*rx*Math.min(zoneK, lane === 'D' ? 1.35 : 1.5), p = pads[lane];
     g2.save(); g2.strokeStyle = LANE_COLOR[lane]; g2.shadowColor = LANE_COLOR[lane]; g2.shadowBlur = 14 + p*20; g2.lineWidth = 3 + p*2;
     g2.beginPath(); g2.ellipse(zx, zy, rr, rr*ry/rx, 0, 0, Math.PI*2); g2.stroke(); g2.restore();
   }
@@ -1311,6 +1317,7 @@ function drawCountIn(L, t){
 let last = performance.now();
 function frame(){
   const tn = performance.now(), dt = Math.min(0.05,(tn-last)/1000); last = tn;
+  zoneK += (targetZoneK() - zoneK)*Math.min(1, dt*2);   // ease target size between levels
   const L = layout();
   const t = game ? now() : 0;
   drawBackground(tn/1000);
@@ -1326,7 +1333,7 @@ function frame(){
     for (const n of game.notes){
       if (n.judged) continue;
       if (game.demo){ if (t >= n.t && game.full){ judge(n, 'perfect'); pads[n.lane] = 1; if (ctx) stroke(n.lane, 0, master, 0.8); fx.push({x:L.laneX(LANES.indexOf(n.lane)),y:L.hitY,c:LANE_COLOR[n.lane],t:tn,big:false}); } else if (t >= n.t && game.autoplay){ judge(n, 'perfect'); pads[n.lane] = 1; } else if (t >= n.t){ n.judged = 'perfect'; pads[n.lane] = 1; fx.push({x:L.laneX(LANES.indexOf(n.lane)),y:L.hitY,c:LANE_COLOR[n.lane],t:tn,big:false}); } }
-      else if (t > n.t + WIN.good) judge(n, 'miss');
+      else if (t > n.t + WIN.good*winK()) judge(n, 'miss');
       if (n.t > t + 0.2) break;
     }
     drawNotes(L, t);
