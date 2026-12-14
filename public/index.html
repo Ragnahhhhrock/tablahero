@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#120c24">
+<meta name="theme-color" content="#0a0614">
 <title>Tabla Hero</title>
 <meta name="claude:search" content="A mobile rhythm game for the tabla (darbuka), the Arabic goblet drum. Notes for Doum, Tek and Ka strokes fall down three lanes and you tap drum-head pads as they reach the line, scored for timing. Plays the Maqsum rhythm over an Arabic instrumental track, starting easy and getting harder as you improve, on a dark indigo screen with gold geometric stars. Belly dancer silhouettes sway to the beat, more dancers join as your combo grows, and animated hands on a 3D drum show where to strike. Bonus finger rolls and circular sweeps earn extra points. Includes an animated tutorial, pause menu, high score table and an Arabic language option.">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-QN3MTLGZY5"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-QN3MTLGZY5');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Monoton&family=Cairo:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
-  :root{--bg:#120c24;--ink:#f6ead2;--gold:#f2b84b;--teal:#33d1c4;--coral:#ff6f61;--panel:rgba(24,16,48,.92)}
+  :root{--bg:#0a0614;--ink:#ffffff;--gold:#ffcf4a;--teal:#3ff3ff;--coral:#ff2fa0;--panel:rgba(10,6,20,.88)}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;touch-action:none;overscroll-behavior:none}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;touch-action:none;overscroll-behavior:none}
   canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
   .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 18px max(16px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 20%,rgba(242,184,75,.16),transparent 60%),rgba(18,12,36,.9);overflow-y:auto;touch-action:pan-y}
   .hidden{display:none!important}
@@ -60,16 +60,53 @@
   #pauseBtn{position:fixed;top:max(46px,calc(env(safe-area-inset-top) + 36px));inset-inline-end:12px;width:40px;height:40px;border-radius:12px;border:1px solid rgba(246,234,210,.3);background:rgba(0,0,0,.3);color:var(--ink);font-size:18px}
   small{opacity:.6}
   input[type=file]{font-size:13px;color:var(--ink);max-width:100%}
+  /* ===== Neon Souk · synthwave ===== */
+  #crt{position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(#0000 0 2px,#0000002e 2px 3px);box-shadow:inset 0 0 90px #000c}
+  .neonTitle{position:relative}
+  .neonTitle .chrome{font-family:Audiowide,"Trebuchet MS",sans-serif;font-size:clamp(44px,13vw,60px);font-style:italic;letter-spacing:2px;line-height:1.05;margin:4px 0 0;
+    background:linear-gradient(#e6f7ff 0%,#9fd8ff 38%,#ffffff 49%,#3b1a5c 51%,#ff7ad1 70%,#ffd6f0 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+    -webkit-text-stroke:1px #ffffff55;text-shadow:none;filter:drop-shadow(0 0 6px #ff2fa0) drop-shadow(0 3px 0 #2a0b3d)}
+  html[dir=rtl] .neonTitle .chrome{font-family:Cairo,sans-serif;font-weight:900;font-style:normal}
+  .neonTitle .hero{font-family:Monoton,cursive;font-size:30px;font-weight:400;letter-spacing:6px;color:#3ff3ff;text-shadow:0 0 8px #3ff3ff,0 0 20px #3ff3ff;margin:2px 0 0}
+  html[dir=rtl] .neonTitle .hero{font-family:Cairo,sans-serif;font-weight:800;letter-spacing:2px}
+  .neonTitle .ar{font-size:28px;text-shadow:0 0 12px #ffcf4a,0 0 26px #ff7a3d;line-height:1.2;margin:0}
+  .tri{position:absolute;width:30px;height:26px;background:#3ff3ff;clip-path:polygon(50% 0,100% 100%,0 100%,50% 0,50% 14%,10% 93%,90% 93%,50% 14%);filter:drop-shadow(0 0 6px #3ff3ff)}
+  .tri.a{inset-inline-start:-46px;top:30px;transform:rotate(-12deg) scale(.7)}
+  .tri.b{inset-inline-end:-44px;top:4px;transform:rotate(15deg);background:#ff2fa0;filter:drop-shadow(0 0 6px #ff2fa0)}
+  @media (prefers-reduced-motion:no-preference){.tri{animation:bob 3s ease-in-out infinite alternate}.tri.b{animation-delay:-1.5s}}
+  @keyframes bob{to{translate:0 -6px}}
+  /* ===== Neon Souk ===== */
+  .screen{background:radial-gradient(ellipse at 50% 110%,rgba(255,47,160,.25),transparent 60%),rgba(10,6,20,.92)}
+  #menu{background:linear-gradient(180deg,rgba(10,6,20,.95) 0%,rgba(10,6,20,.7) 32%,rgba(10,6,20,0) 48%)}
+  .neonTitle{text-align:center;margin-top:26px}
+  .neonTitle h1{font-size:clamp(44px,13vw,60px);margin:0;font-style:italic;letter-spacing:2px;color:#fff;text-shadow:0 0 8px #ff2fa0,0 0 22px #ff2fa0,0 0 40px #ff2fa0;line-height:1}
+  .neonTitle h2{margin:6px 0 0;font-size:16px;letter-spacing:10px;padding-inline-start:10px;color:#3ff3ff;text-shadow:0 0 10px #3ff3ff}
+  .neonTitle .ar{font-size:26px;color:#ffcf4a;text-shadow:0 0 12px #ffcf4a;margin-top:4px;font-family:Cairo,system-ui,sans-serif;font-weight:800}
+  h1{color:#fff;text-shadow:0 0 8px #ff2fa0,0 0 22px #ff2fa0}
+  .big{font-family:Audiowide,"Trebuchet MS",sans-serif;font-weight:400;color:#fff;background:linear-gradient(90deg,#ff2fa0,#7a2cff);border:0;border-radius:4px;clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%);box-shadow:none;filter:drop-shadow(0 0 12px #ff2fa0);text-shadow:0 0 6px #fff;letter-spacing:4px}
+  html[dir=rtl] .big{font-family:Cairo,sans-serif;font-weight:800;letter-spacing:0}
+  .big:active{filter:drop-shadow(0 0 20px #ff2fa0) brightness(1.2)}
+  .ghost{border:2px solid #ff2fa0;color:#fff;border-radius:8px;box-shadow:0 0 10px #ff2fa088,inset 0 0 10px #ff2fa044}
+  .card{border:1px solid rgba(255,47,160,.45);box-shadow:0 0 14px rgba(255,47,160,.2)}
+  .grade{color:#ff2fa0;text-shadow:0 0 12px #ff2fa0,0 0 30px #ff2fa0}
+  .pill{border-color:#3ff3ff88;background:rgba(10,6,20,.85)}
+  .pill.qahwa{background:transparent;color:#ffcf4a;border:2px solid #ffcf4a;box-shadow:0 0 10px #ffcf4a88}
+  .linkBtn{color:#ffcf4a;text-shadow:0 0 8px #ffcf4a88}
+  #hudScore{text-shadow:0 0 10px #ff2fa0}
+  #hudCombo{color:#3ff3ff;text-shadow:0 0 8px #3ff3ff}
+  #pauseBtn{border-color:#3ff3ff;color:#3ff3ff;box-shadow:0 0 10px #3ff3ff88;background:rgba(10,6,20,.6)}
+  .nameRow button{background:transparent;border:2px solid #ffcf4a;color:#ffcf4a;box-shadow:0 0 10px #ffcf4a66}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="crt" aria-hidden="true"></div>
 <div id="hud" class="hidden"><div id="hudScore">0</div><div id="hudCombo"></div></div>
 <button id="pauseBtn" class="hidden" aria-label="Pause">❚❚</button>
 
 <div id="menu" class="screen">
   <button id="langBtn" class="pill"></button>
-  <h1 data-i="title"></h1>
+  <div class="neonTitle"><span class="tri a"></span><span class="tri b"></span><div class="ar" data-i="tAlt"></div><h1 class="chrome" data-i="tTop"></h1><h2 class="hero" data-i="tSub"></h2></div>
   <p class="sub" data-i="sub"></p>
   <button class="big" id="playBtn" data-i="play"></button>
   <button class="linkBtn" id="hsBtn" data-i="highscores"></button>
@@ -126,30 +163,30 @@ const QAHWA_URL = 'https://buy.stripe.com/cNi28j0LL2pL6p2gTaaAw0i';    // Stripe
 const track = (name, params) => { try { window.gtag && window.gtag('event', name, params || {}); } catch {} };
 // ---------- Language ----------
 const STR = {
-  en:{ title:'Tabla Hero', sub:'Tap Ka, Doum and Tek as they hit the line.', play:'PLAY', again:'PLAY AGAIN', menu:'Menu', loading:'Loading music…',
+  en:{ title:'Tabla Hero', tTop:'TABLA', tSub:'HERO', tAlt:'طبلة', sub:'Tap Ka, Doum and Tek as they hit the line.', play:'PLAY', again:'PLAY AGAIN', menu:'Menu', loading:'Loading music…',
     highscores:'High scores', back:'Back', paused:'Paused', resume:'Resume', restart:'Restart', quit:'Quit to menu',
     saveTitle:'Save your score', save:'Save', saved:'Saved!', name:'Your name', noScores:'No scores yet. Be the first!',
     online:'Worldwide table', local:'Scores on this device', badge:'Part of 30 Products 30 Days', qahwa:'Buy me a qahwa · $5', lang:'العربية',
     Doum:'Doum', Tek:'Tek', Ka:'Ka', glyph:{D:'D',T:'T',K:'K'},
     perfect:'PERFECT', great:'GREAT', good:'GOOD', miss:'MISS', levels:['Easy','Normal','Hard','Master'],
     levelUp:'LEVEL UP', easing:'EASING OFF', dancer:'A DANCER JOINS!', roll:'ROLL', rollBig:'ROLL!', rollMiss:'ROLL MISSED',
-    circle:'↻ CIRCLE THE DRUM', half:'HALF SWEEP', full:'FULL CIRCLE!', sweepMiss:'SWEEP MISSED', combo:'combo', maqsum:'Maqsum', bpm:'BPM',
+    circle:'↻ CIRCLE THE DRUM', half:'HALF SWEEP', full:'FULL CIRCLE!', sweepMiss:'SWEEP MISSED', combo:'combo', streak:'STREAK', maqsum:'Maqsum', bpm:'BPM',
     Score:'Score', Accuracy:'Accuracy', 'Max combo':'Max combo', 'Top level':'Top level', Best:'Best', Perfect:'Perfect', Great:'Great', Good:'Good', Miss:'Miss', 'Bonus moves':'Bonus moves', 'Bonus points':'Bonus points',
     tut:[['Doum','Tap the centre: deep bass'],['Tek','Tap the right rim: sharp and bright'],['Ka','Tap the left rim: softer click'],['Maqsum','Doum Tek – Tek Doum – Tek –'],['Finger roll','Tap fast while the ROLL bar passes'],['Sweep','Trace a circle around the drum']] },
-  ar:{ title:'بطل الطبلة', sub:'انقر كا ودُم وتَك عندما تصل إلى الخط.', play:'ابدأ', again:'العب مجدداً', menu:'القائمة', loading:'جارٍ تحميل الموسيقى…',
+  ar:{ title:'بطل الطبلة', tTop:'طبلة', tSub:'بطل', tAlt:'TABLA HERO', sub:'انقر كا ودُم وتَك عندما تصل إلى الخط.', play:'ابدأ', again:'العب مجدداً', menu:'القائمة', loading:'جارٍ تحميل الموسيقى…',
     highscores:'أفضل النتائج', back:'رجوع', paused:'إيقاف مؤقت', resume:'متابعة', restart:'إعادة', quit:'العودة إلى القائمة',
     saveTitle:'احفظ نتيجتك', save:'احفظ', saved:'تم الحفظ!', name:'اسمك', noScores:'لا توجد نتائج بعد. كن الأول!',
     online:'الترتيب العالمي', local:'النتائج على هذا الجهاز', badge:'جزء من تحدي 30 منتجاً في 30 يوماً', qahwa:'اشترِ لي قهوة · 5$', lang:'English',
     Doum:'دُم', Tek:'تَك', Ka:'كا', glyph:{D:'د',T:'ت',K:'ك'},
     perfect:'ممتاز', great:'رائع', good:'جيد', miss:'فاتتك', levels:['سهل','عادي','صعب','محترف'],
     levelUp:'مستوى أعلى', easing:'تخفيف', dancer:'انضمت راقصة!', roll:'رولّ', rollBig:'رولّ!', rollMiss:'فاتك الرولّ',
-    circle:'↻ ارسم دائرة حول الطبلة', half:'نصف دائرة', full:'دائرة كاملة!', sweepMiss:'فاتتك الدائرة', combo:'سلسلة', maqsum:'مقصوم', bpm:'نبضة/د',
+    circle:'↻ ارسم دائرة حول الطبلة', half:'نصف دائرة', full:'دائرة كاملة!', sweepMiss:'فاتتك الدائرة', combo:'سلسلة', streak:'سلسلة', maqsum:'مقصوم', bpm:'نبضة/د',
     Score:'النتيجة', Accuracy:'الدقة', 'Max combo':'أطول سلسلة', 'Top level':'أعلى مستوى', Best:'الأفضل', Perfect:'ممتاز', Great:'رائع', Good:'جيد', Miss:'فائت', 'Bonus moves':'حركات إضافية', 'Bonus points':'نقاط إضافية',
     tut:[['دُم','انقر الوسط: صوت عميق'],['تَك','انقر الحافة اليمنى: صوت حاد'],['كا','انقر الحافة اليسرى: نقرة أخف'],['مقصوم','دُم تَك – تَك دُم – تَك –'],['رولّ الأصابع','انقر بسرعة أثناء مرور شريط الرولّ'],['الدائرة','ارسم دائرة حول الطبلة']] },
 };
 let LANG = (() => { try { return localStorage.getItem('dh_lang') || (navigator.language||'').startsWith('ar') && 'ar' || 'en'; } catch { return 'en'; } })();
 const tr = k => STR[LANG][k] ?? STR.en[k] ?? k;
-const FONT = () => LANG === 'ar' ? 'Cairo, system-ui, sans-serif' : 'system-ui, sans-serif';
+const FONT = () => LANG === 'ar' ? 'Cairo, system-ui, sans-serif' : 'Audiowide, "Trebuchet MS", system-ui, sans-serif';
 function applyLang(){
   document.documentElement.lang = LANG; document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
   document.querySelectorAll('[data-i]').forEach(el => el.textContent = tr(el.dataset.i));
@@ -158,7 +195,7 @@ function applyLang(){
   document.title = tr('title');
 }
 const LANE_NAME = { get K(){ return tr('Ka'); }, get D(){ return tr('Doum'); }, get T(){ return tr('Tek'); } };
-const LANE_COLOR = {K:'#ff6f61', D:'#f2b84b', T:'#33d1c4'};
+const LANE_COLOR = {K:'#ff2fa0', D:'#ffcf4a', T:'#3ff3ff'};
 const BARS = 16;
 // Built-in music track: 100 BPM, first downbeat 0.159 s in. Track bar 0 is the count-in,
 // the chart covers track bars 1-20 (last bar is the closing Doum).
@@ -348,15 +385,15 @@ function drawTutorial(L, t){
   if (!game || !game.tutorial) return;
   const i = Math.max(0, Math.min(TUT_BARS-1, Math.floor((t + 1.0)/TUT_BAR)));
   const [head, body] = tr('tut')[i];
-  const y = L.hitY*0.6;
+  const y = L.hitY*0.74;
   g2.save(); g2.textAlign = 'center'; g2.textBaseline = 'middle';
-  g2.fillStyle = 'rgba(18,12,36,.72)';
+  g2.fillStyle = 'rgba(10,6,20,.75)'; g2.strokeStyle = 'rgba(63,243,255,.6)'; g2.lineWidth = 1.5;
   const w = Math.min(W - 24, 360);
-  g2.beginPath(); g2.roundRect ? g2.roundRect(W/2 - w/2, y - 44, w, 88, 18) : g2.rect(W/2 - w/2, y - 44, w, 88); g2.fill();
-  g2.fillStyle = '#f2b84b'; g2.font = `900 30px ${FONT()}`; g2.fillText(head, W/2, y - 14);
+  g2.beginPath(); g2.roundRect ? g2.roundRect(W/2 - w/2, y - 44, w, 88, 18) : g2.rect(W/2 - w/2, y - 44, w, 88); g2.fill(); g2.stroke();
+  g2.fillStyle = '#ffcf4a'; g2.shadowColor = '#ffcf4a'; g2.shadowBlur = 12; g2.font = `900 30px ${FONT()}`; g2.fillText(head, W/2, y - 14); g2.shadowBlur = 0;
   g2.fillStyle = '#f6ead2'; g2.font = `700 16px ${FONT()}`; g2.fillText(body, W/2, y + 20);
   // step dots
-  for (let k = 0; k < TUT_BARS; k++){ g2.fillStyle = k === i ? '#f2b84b' : 'rgba(246,234,210,.3)'; g2.beginPath(); g2.arc(W/2 + (k - (TUT_BARS-1)/2)*14, y + 56, 4, 0, Math.PI*2); g2.fill(); }
+  for (let k = 0; k < TUT_BARS; k++){ g2.fillStyle = k === i ? '#ff2fa0' : 'rgba(255,255,255,.3)'; g2.beginPath(); g2.arc(W/2 + (k - (TUT_BARS-1)/2)*14, y + 56, 4, 0, Math.PI*2); g2.fill(); }
   g2.restore();
   // simulate the bonus moves
   for (const b of game.bonus){
@@ -524,14 +561,63 @@ function star(x, y, r, rot){
   }
   g2.closePath();
 }
+const LANTERNS = [[0.12,0.10,0.9,'#ffcf4a'],[0.3,0.05,0.7,'#ff2fa0'],[0.52,0.13,1,'#ffcf4a'],[0.7,0.06,0.75,'#3ff3ff'],[0.88,0.11,0.95,'#ff2fa0'],[0.42,0.03,0.55,'#3ff3ff']];
+const SKYLINE = [[0,70],[8,70],[8,40],[10,30],[12,40],[12,70],[22,70],[22,50],[26,50],[26,66],[34,66],[34,25],[37,10],[40,25],[40,60],[48,60],[48,42],[53,28],[58,42],[58,60],[66,60],[66,20],[68,5],[70,20],[70,70],[80,70],[80,48],[86,48],[86,66],[92,66],[92,35],[94,26],[96,35],[96,70],[100,70]];
+const SUN_GAPS = [[.34,.37],[.44,.48],[.54,.59],[.64,.70],[.76,.83],[.88,.96]];
+const STARS = Array.from({length:60}, (_, i) => [((i*7919) % 1000)/1000, ((i*104729) % 1000)/1000, i%7 === 0 ? '#3ff3ff' : i%11 === 0 ? '#ff2fa0' : '#fff']);
+function horizonY(L){ return Math.round(L.hitY*0.5); }
 function drawBackground(t){
-  g2.fillStyle = '#120c24'; g2.fillRect(0,0,W,H);
-  g2.save(); g2.globalAlpha = 0.07; g2.strokeStyle = '#f2b84b'; g2.lineWidth = 1;
-  const s = 70, off = (t*20) % s;
-  for (let y = -s; y < H + s; y += s) for (let x = 0; x < W + s; x += s){
-    star(x + ((y/s)%2 ? s/2 : 0), y + off, 22, 0); g2.stroke();
-  }
+  const L = layout(), hY = horizonY(L);
+  const sky = g2.createLinearGradient(0, 0, 0, hY);
+  sky.addColorStop(0, '#07031a'); sky.addColorStop(0.35, '#1d0a3d'); sky.addColorStop(0.62, '#5a1268'); sky.addColorStop(0.85, '#c2185b'); sky.addColorStop(1, '#ff7a3d');
+  g2.fillStyle = sky; g2.fillRect(0, 0, W, hY);
+  for (const [sx, sy, c] of STARS){ g2.globalAlpha = 0.35 + 0.35*Math.sin(t*1.7 + sx*40); g2.fillStyle = c; g2.fillRect(sx*W, sy*hY*0.6, 1.6, 1.6); }
+  g2.globalAlpha = 1;
+  // striped retro sun, half set behind the skyline
+  const r = Math.min(W*0.3, 130), sy = hY - r*0.45;
+  const halo = g2.createRadialGradient(W/2, sy, r*0.5, W/2, sy, r*1.8);
+  halo.addColorStop(0, 'rgba(255,47,160,.45)'); halo.addColorStop(1, 'rgba(255,47,160,0)');
+  g2.fillStyle = halo; g2.fillRect(0, 0, W, hY);
+  g2.save(); g2.beginPath(); g2.arc(W/2, sy, r, 0, Math.PI*2); g2.clip();
+  const sun = g2.createLinearGradient(0, sy - r, 0, sy + r);
+  sun.addColorStop(0, '#ffe45c'); sun.addColorStop(0.4, '#ffb03a'); sun.addColorStop(0.75, '#ff4f8b'); sun.addColorStop(1, '#ff2fa0');
+  g2.fillStyle = sun; g2.fillRect(W/2 - r, sy - r, r*2, r*2);
+  // the stripes drift down slowly
+  const drift = (t*0.03) % 0.1;
+  g2.globalCompositeOperation = 'destination-out';
+  for (const [a0, a1] of SUN_GAPS){ const y0 = sy - r + (a0 + drift)*2*r, y1 = sy - r + (a1 + drift)*2*r; g2.fillRect(W/2 - r, y0, r*2, y1 - y0); }
   g2.restore();
+  // minaret skyline with a pink neon horizon
+  const sh = Math.min(90, hY*0.3), top = hY - sh;
+  g2.fillStyle = '#12061f'; g2.beginPath(); g2.moveTo(0, hY);
+  for (const [px, py] of SKYLINE) g2.lineTo(px/100*W, top + py/100*sh);
+  g2.lineTo(W, hY); g2.closePath(); g2.fill();
+  // grid floor rolling toward the player in time with the beat
+  g2.fillStyle = '#0a0614'; g2.fillRect(0, hY, W, H - hY);
+  const beat = game ? game.beat : 0.6, tt = game ? now() : t;
+  const phase = ((tt / beat) % 1 + 1) % 1, depth = H - hY;
+  g2.save(); g2.beginPath(); g2.rect(0, hY, W, H - hY); g2.clip();
+  g2.strokeStyle = 'rgba(63,243,255,.55)'; g2.lineWidth = 1.5; g2.shadowColor = '#3ff3ff'; g2.shadowBlur = 6;
+  for (let i = 0; i < 14; i++){
+    const z = (i + phase)/14, y = hY + depth*z*z;   // quadratic spacing = perspective
+    g2.globalAlpha = 0.25 + 0.75*z; g2.beginPath(); g2.moveTo(0, y); g2.lineTo(W, y); g2.stroke();
+  }
+  g2.globalAlpha = 0.8; g2.strokeStyle = 'rgba(255,47,160,.8)'; g2.shadowColor = '#ff2fa0';
+  for (let i = -12; i <= 12; i++){ g2.beginPath(); g2.moveTo(W/2 + i*W*0.045, hY); g2.lineTo(W/2 + i*W*0.45, H); g2.stroke(); }
+  g2.restore();
+  const fade = g2.createLinearGradient(0, hY, 0, hY + 40); fade.addColorStop(0, 'rgba(255,47,160,.35)'); fade.addColorStop(1, 'rgba(255,47,160,0)');
+  g2.fillStyle = fade; g2.fillRect(0, hY, W, 40);
+  g2.save(); g2.strokeStyle = '#ff2fa0'; g2.shadowColor = '#ff2fa0'; g2.shadowBlur = 12; g2.lineWidth = 2;
+  g2.beginPath(); g2.moveTo(0, hY); g2.lineTo(W, hY); g2.stroke(); g2.restore();
+  // hanging lanterns, gently swaying
+  for (const [lx, ly, sc, col] of LANTERNS){
+    const sway = Math.sin(t*1.3 + lx*9)*0.06, len = 30 + ly*L.hitY*0.6, x0 = lx*W;
+    const x = x0 + Math.sin(sway)*len, y = Math.cos(sway)*len;
+    g2.strokeStyle = 'rgba(255,255,255,.25)'; g2.lineWidth = 1; g2.beginPath(); g2.moveTo(x0, 0); g2.lineTo(x, y); g2.stroke();
+    const w = 14*sc, h = 22*sc, flick = 0.85 + 0.15*Math.sin(t*7 + lx*20);
+    g2.save(); g2.shadowColor = col; g2.shadowBlur = 22*sc*flick; g2.fillStyle = col; g2.globalAlpha = flick;
+    g2.beginPath(); g2.roundRect ? g2.roundRect(x - w/2, y, w, h, w/2) : g2.rect(x - w/2, y, w, h); g2.fill(); g2.restore();
+  }
 }
 // ---------- Dancers ----------
 // Slot 0 always dances; others join as the combo grows and leave on a miss.
@@ -552,7 +638,7 @@ function dancer(x, base, h, beatPos, v, alpha){
   const lift = Math.abs(Math.sin(ph)) * 0.012*h;
   const hipY = base - 0.46*h - lift, waistY = base - 0.6*h - lift, shY = base - 0.74*h - lift;
   const hx = x + sway, cx = x - sway*0.25;
-  g2.save(); g2.globalAlpha = alpha; g2.fillStyle = '#0b0618'; g2.strokeStyle = '#0b0618';
+  g2.save(); g2.globalAlpha = alpha; g2.fillStyle = '#05030b'; g2.strokeStyle = '#05030b';
   // skirt, hem flows against the sway
   const hem = Math.sin(ph - 0.8) * 0.05*h;
   g2.beginPath();
@@ -613,8 +699,8 @@ function drawDancers(L, t, dt){
   const beatPos = game ? t / beatLen : performance.now()/1000/beatLen;
   // warm stage glow behind the silhouettes, brighter with a bigger crowd
   const gy = L.hitY*0.62, glow = g2.createRadialGradient(W/2, gy, 10, W/2, gy, Math.max(W,L.hitY)*0.75);
-  glow.addColorStop(0, `rgba(242,150,60,${0.28 + n*0.04})`);
-  glow.addColorStop(0.6, 'rgba(200,70,90,0.10)'); glow.addColorStop(1, 'rgba(18,12,36,0)');
+  glow.addColorStop(0, `rgba(255,47,160,${0.18 + n*0.04})`);
+  glow.addColorStop(0.6, 'rgba(63,243,255,0.06)'); glow.addColorStop(1, 'rgba(10,6,20,0)');
   g2.fillStyle = glow; g2.fillRect(0, 0, W, L.hitY);
   const H0 = L.hitY*0.62;
   // draw back row (small) first
@@ -624,15 +710,29 @@ function drawDancers(L, t, dt){
     dancer(d.x*W, L.hitY - 0.04*L.hitY*(1-d.s) + rise, H0*d.s, beatPos + d.ph, d.v, d.a*0.9);
   });
 }
+const persp = (y, L) => 0.58 + 0.42*Math.max(0, Math.min(1, y/L.hitY));
+const px = (x, y, L) => W/2 + (x - W/2)*persp(y, L);
 function drawLanes(L, t){
+  // tilted highway: a trapezoid with glowing pink and cyan edges
+  const k0 = persp(0, L);
+  const hw = g2.createLinearGradient(0, 0, 0, L.hitY); hw.addColorStop(0, 'rgba(10,6,20,.15)'); hw.addColorStop(1, 'rgba(10,6,20,.55)');
+  g2.fillStyle = hw; g2.beginPath(); g2.moveTo(W/2 - W/2*k0, 0); g2.lineTo(W/2 + W/2*k0, 0); g2.lineTo(W, L.hitY); g2.lineTo(0, L.hitY); g2.closePath(); g2.fill();
+  g2.save(); g2.lineWidth = 3; g2.shadowBlur = 14;
+  g2.strokeStyle = g2.shadowColor = '#ff2fa0'; g2.beginPath(); g2.moveTo(W/2 - W/2*k0 + 2, 0); g2.lineTo(2, L.hitY); g2.stroke();
+  g2.strokeStyle = g2.shadowColor = '#3ff3ff'; g2.beginPath(); g2.moveTo(W/2 + W/2*k0 - 2, 0); g2.lineTo(W - 2, L.hitY); g2.stroke();
+  g2.restore();
   for (let i = 0; i < 3; i++){
     const x = L.laneW*i, lane = LANES[i];
     const grad = g2.createLinearGradient(0,0,0,L.hitY);
-    grad.addColorStop(0,'rgba(255,255,255,0)'); grad.addColorStop(1, LANE_COLOR[lane]+'22');
-    g2.fillStyle = grad; g2.fillRect(x+4, 0, L.laneW-8, L.hitY);
+    grad.addColorStop(0,'rgba(255,255,255,0)'); grad.addColorStop(1, 'rgba(255,255,255,.05)');
+    g2.fillStyle = grad; g2.beginPath(); g2.moveTo(px(x+4,0,L), 0); g2.lineTo(px(x+L.laneW-4,0,L), 0); g2.lineTo(x+L.laneW-4, L.hitY); g2.lineTo(x+4, L.hitY); g2.closePath(); g2.fill();
   }
-  g2.strokeStyle = 'rgba(246,234,210,.08)'; g2.lineWidth = 1;
-  for (let i = 1; i < 3; i++){ g2.beginPath(); g2.moveTo(L.laneW*i,0); g2.lineTo(L.laneW*i,L.hitY); g2.stroke(); }
+  g2.lineWidth = 1;
+  for (let i = 1; i < 3; i++){
+    const x = L.laneW*i;
+    g2.strokeStyle = 'rgba(255,47,160,.33)'; g2.beginPath(); g2.moveTo(px(x,0,L)-1,0); g2.lineTo(x-1,L.hitY); g2.stroke();
+    g2.strokeStyle = 'rgba(63,243,255,.33)'; g2.beginPath(); g2.moveTo(px(x,0,L)+1,0); g2.lineTo(x+1,L.hitY); g2.stroke();
+  }
   // beat lines
   if (game){
     const pxs = L.hitY / game.travel;
@@ -640,25 +740,24 @@ function drawLanes(L, t){
     for (let b = first; ; b++){
       const y = L.hitY - (b*game.beat - t)*pxs;
       if (y < 0) break;
-      g2.strokeStyle = b%4===0 ? 'rgba(242,184,75,.25)' : 'rgba(246,234,210,.07)';
+      g2.strokeStyle = b%4===0 ? 'rgba(255,47,160,.22)' : 'rgba(255,255,255,.05)';
       g2.lineWidth = b%4===0 ? 2 : 1;
-      g2.beginPath(); g2.moveTo(0,y); g2.lineTo(W,y); g2.stroke();
+      g2.beginPath(); g2.moveTo(px(0,y,L),y); g2.lineTo(px(W,y,L),y); g2.stroke();
     }
   }
   // hit line
-  g2.strokeStyle = 'rgba(246,234,210,.8)'; g2.lineWidth = 3;
-  g2.beginPath(); g2.moveTo(0,L.hitY); g2.lineTo(W,L.hitY); g2.stroke();
+  g2.save(); g2.strokeStyle = '#fff'; g2.lineWidth = 2.5; g2.shadowColor = '#ff2fa0'; g2.shadowBlur = 18;
+  g2.beginPath(); g2.moveTo(0,L.hitY); g2.lineTo(W,L.hitY); g2.stroke(); g2.shadowColor = '#fff'; g2.shadowBlur = 8; g2.stroke(); g2.restore();
 }
 function noteRadius(lane, L){ return Math.min(L.laneW*0.36, 44) * (lane==='D' ? 1 : 0.78); }
+function barSize(lane, L){ const w = Math.min(L.laneW*(lane==='D' ? 0.72 : 0.6), lane==='D' ? 120 : 96); return [w, lane==='D' ? 18 : 15]; }
 function drawNote(lane, x, y, r, alpha){
+  const L = layout(), k = persp(y, L); let [w, h] = barSize(lane, L); w *= k; h *= k; x = px(x, y, L);
   g2.save(); g2.globalAlpha = alpha;
-  g2.fillStyle = LANE_COLOR[lane];
-  g2.shadowColor = LANE_COLOR[lane]; g2.shadowBlur = 14;
-  if (lane === 'D'){ g2.beginPath(); g2.arc(x,y,r,0,Math.PI*2); g2.fill(); }
-  else { star(x,y,r,Math.PI/16); g2.fill(); }
-  g2.shadowBlur = 0; g2.fillStyle = '#1a1030';
-  g2.font = `800 ${Math.round(r*0.62)}px ${FONT()}`; g2.textAlign = 'center'; g2.textBaseline = 'middle';
-  g2.fillText(tr('glyph')[lane], x, y+1);
+  g2.fillStyle = LANE_COLOR[lane]; g2.shadowColor = LANE_COLOR[lane]; g2.shadowBlur = 16;
+  g2.beginPath(); g2.roundRect ? g2.roundRect(x - w/2, y - h/2, w, h, h/2) : g2.rect(x - w/2, y - h/2, w, h); g2.fill();
+  g2.shadowBlur = 0; g2.fillStyle = 'rgba(255,255,255,.75)';
+  g2.beginPath(); g2.roundRect ? g2.roundRect(x - w/2 + 6, y - h/2 + 3, w - 12, 3, 2) : g2.rect(x - w/2 + 6, y - h/2 + 3, w - 12, 3); g2.fill();
   g2.restore();
 }
 function drawNotes(L, t){
@@ -670,7 +769,7 @@ function drawNotes(L, t){
     if (bot <= top) continue;
     g2.save(); g2.textAlign = 'center'; g2.textBaseline = 'middle';
     if (b.type === 'roll'){
-      const x = L.laneX(LANES.indexOf(b.lane)), w = L.laneW*0.5;
+      const x = px(L.laneX(LANES.indexOf(b.lane)), (top + bot)/2, L), w = L.laneW*0.5*persp((top + bot)/2, L);
       g2.fillStyle = LANE_COLOR[b.lane] + '66'; g2.strokeStyle = LANE_COLOR[b.lane]; g2.lineWidth = 3;
       g2.beginPath(); g2.roundRect ? g2.roundRect(x - w/2, top, w, bot - top, w/2) : g2.rect(x - w/2, top, w, bot - top); g2.fill(); g2.stroke();
       g2.fillStyle = '#fff'; for (let yy = bot - 10; yy > top + 6; yy -= 14){ g2.fillRect(x - w*0.3, yy, w*0.6, 3); }
@@ -706,7 +805,7 @@ function zone(D, lane){
 function drawHand(x, y, lift, side, t, flutter){
   const s = Math.min(W, 520)/390 * 0.85 * (1 + lift*0.22);
   // shadow on the skin
-  g2.save(); g2.globalAlpha = 0.28*(1 - lift*0.6); g2.fillStyle = '#3a2410';
+  g2.save(); g2.globalAlpha = 0.35*(1 - lift*0.6); g2.fillStyle = '#000';
   g2.beginPath(); g2.ellipse(x, y + 6*s, 26*s*(1+lift*0.3), 12*s, 0, 0, Math.PI*2); g2.fill(); g2.restore();
   g2.save();
   g2.translate(x, y - lift*42*s); g2.rotate(side === 'R' ? -0.45 : 0.45);
@@ -721,10 +820,10 @@ function drawHand(x, y, lift, side, t, flutter){
     });
     g2.beginPath(); g2.moveTo(20*s*-m, 22*s); g2.lineTo(34*s*-m, 2*s); g2.stroke(); // thumb
   };
-  drawFingers(13.5, '#6b3f22'); drawFingers(10.5, '#d49a70');
+  g2.shadowColor = '#3ff3ff'; g2.shadowBlur = 12; drawFingers(13.5, '#3ff3ff'); g2.shadowBlur = 0; drawFingers(9.5, '#1b0b33');
   const palm = g2.createLinearGradient(0, -5*s, 0, 45*s);
-  palm.addColorStop(0, '#dfa77c'); palm.addColorStop(1, '#a86d47');
-  g2.fillStyle = palm; g2.strokeStyle = '#6b3f22'; g2.lineWidth = 1.5*s;
+  palm.addColorStop(0, '#2a1450'); palm.addColorStop(1, '#14082a');
+  g2.fillStyle = palm; g2.strokeStyle = '#3ff3ff'; g2.lineWidth = 2*s; g2.shadowColor = '#3ff3ff'; g2.shadowBlur = 10;
   g2.beginPath(); g2.ellipse(0, 20*s, 23*s, 25*s, 0, 0, Math.PI*2); g2.fill(); g2.stroke();
   g2.fillRect(-15*s, 38*s, 30*s, 30*s); // wrist into the bottom edge
   g2.restore();
@@ -763,8 +862,8 @@ function drawPads(L, dt, t){
   for (const lane of LANES) pads[lane] = Math.max(0, pads[lane] - dt*6);
   // body: goblet shell disappearing off the bottom edge
   const shell = g2.createLinearGradient(cx - rx, 0, cx + rx, 0);
-  shell.addColorStop(0, '#3b1d0c'); shell.addColorStop(0.35, '#b8742f'); shell.addColorStop(0.5, '#f0c27a');
-  shell.addColorStop(0.65, '#a5662a'); shell.addColorStop(1, '#2e1608');
+  shell.addColorStop(0, '#05030b'); shell.addColorStop(0.35, '#241042'); shell.addColorStop(0.5, '#3a1a5e');
+  shell.addColorStop(0.65, '#241042'); shell.addColorStop(1, '#05030b');
   g2.fillStyle = shell; g2.beginPath();
   g2.moveTo(cx - rx, cy);
   g2.bezierCurveTo(cx - rx, cy + ry*2.2, cx - 0.3*rx, cy + ry*2.2, cx - 0.26*rx, H + 10);
@@ -772,20 +871,29 @@ function drawPads(L, dt, t){
   g2.bezierCurveTo(cx + 0.3*rx, cy + ry*2.2, cx + rx, cy + ry*2.2, cx + rx, cy);
   g2.fill();
   // inlay band of diamonds on the front of the shell
-  g2.fillStyle = 'rgba(255,240,200,.75)';
+  g2.save(); g2.shadowBlur = 8;
   for (let i = 1; i < 16; i++){
+    g2.fillStyle = g2.shadowColor = i%2 ? '#ff2fa0' : '#3ff3ff';
     const a = i/16*Math.PI, dx = cx + Math.cos(a)*rx*0.97, dy = cy + Math.sin(a)*(ry + 16);
     const sz = 5*Math.sin(a) + 1;
     g2.beginPath(); g2.moveTo(dx, dy - sz); g2.lineTo(dx + sz*0.7, dy); g2.lineTo(dx, dy + sz); g2.lineTo(dx - sz*0.7, dy); g2.fill();
   }
+  g2.restore();
   // rim + skin
-  g2.fillStyle = '#7a4a1c'; g2.beginPath(); g2.ellipse(cx, cy + 5, rx, ry, 0, 0, Math.PI*2); g2.fill();
+  g2.fillStyle = '#05030b'; g2.beginPath(); g2.ellipse(cx, cy + 5, rx, ry, 0, 0, Math.PI*2); g2.fill();
   const skin = g2.createRadialGradient(cx - rx*0.2, cy - ry*0.4, 4, cx, cy, rx);
-  skin.addColorStop(0, '#fbf0d8'); skin.addColorStop(0.7, '#e2cba0'); skin.addColorStop(1, '#b99a6a');
+  skin.addColorStop(0, '#2a1846'); skin.addColorStop(0.7, '#170c2c'); skin.addColorStop(1, '#0a0614');
   g2.fillStyle = skin; g2.beginPath(); g2.ellipse(cx, cy, rx*0.94, ry*0.9, 0, 0, Math.PI*2); g2.fill();
   g2.lineWidth = 7; const rim = g2.createLinearGradient(cx - rx, 0, cx + rx, 0);
-  rim.addColorStop(0, '#8a5a20'); rim.addColorStop(0.5, '#ffd98a'); rim.addColorStop(1, '#8a5a20');
-  g2.strokeStyle = rim; g2.beginPath(); g2.ellipse(cx, cy, rx*0.97, ry*0.93, 0, 0, Math.PI*2); g2.stroke();
+  rim.addColorStop(0, '#ff2fa0'); rim.addColorStop(0.5, '#ffcf4a'); rim.addColorStop(1, '#3ff3ff');
+  g2.save(); g2.shadowColor = '#ffcf4a'; g2.shadowBlur = 18 + pads.D*16; g2.lineWidth = 4;
+  g2.strokeStyle = rim; g2.beginPath(); g2.ellipse(cx, cy, rx*0.97, ry*0.93, 0, 0, Math.PI*2); g2.stroke(); g2.restore();
+  // neon zone rings on the skin: Ka left, Doum centre (largest), Tek right
+  for (const lane of LANES){
+    const [zx, zy] = zone(D, lane), rr = (lane === 'D' ? 0.3 : 0.17)*rx, p = pads[lane];
+    g2.save(); g2.strokeStyle = LANE_COLOR[lane]; g2.shadowColor = LANE_COLOR[lane]; g2.shadowBlur = 14 + p*20; g2.lineWidth = 3 + p*2;
+    g2.beginPath(); g2.ellipse(zx, zy, rr, rr*ry/rx, 0, 0, Math.PI*2); g2.stroke(); g2.restore();
+  }
   // zone glows + labels
   g2.save(); g2.beginPath(); g2.ellipse(cx, cy, rx*0.94, ry*0.9, 0, 0, Math.PI*2); g2.clip();
   for (const lane of LANES){
@@ -801,7 +909,7 @@ function drawPads(L, dt, t){
     g2.beginPath(); g2.ellipse(r.x, r.y, 8 + a*rx*0.5, (8 + a*rx*0.5)*ry/rx, 0, 0, Math.PI*2); g2.stroke();
   }
   g2.restore();
-  g2.fillStyle = 'rgba(58,36,16,.75)'; g2.font = `800 ${Math.round(Math.min(18, W*0.045))}px ${FONT()}`;
+  g2.fillStyle = 'rgba(255,255,255,.85)'; g2.font = `800 ${Math.round(Math.min(16, W*0.04))}px ${FONT()}`;
   g2.textAlign = 'center'; g2.textBaseline = 'middle';
   for (const lane of LANES){ const [zx, zy] = zone(D, lane); g2.fillText(LANE_NAME[lane], zx + (lane==='D' ? -0.06*rx : 0), zy + ry*0.38); }
   // sweep guide ring with progress
@@ -822,9 +930,10 @@ function drawPads(L, dt, t){
   for (let i = 0; i < 3; i++){
     const lane = LANES[i], x = L.laneX(i), nr = noteRadius(lane, L), p = pads[lane];
     g2.strokeStyle = LANE_COLOR[lane]; g2.lineWidth = 3; g2.globalAlpha = 0.6 + p*0.4;
-    if (lane==='D'){ g2.beginPath(); g2.arc(x,L.hitY,nr,0,Math.PI*2); g2.stroke(); }
-    else { star(x,L.hitY,nr,Math.PI/16); g2.stroke(); }
-    g2.globalAlpha = 1;
+    const [bw, bh] = barSize(lane, L);
+    g2.shadowColor = LANE_COLOR[lane]; g2.shadowBlur = 10 + p*14;
+    g2.beginPath(); g2.roundRect ? g2.roundRect(x - bw/2 - 3, L.hitY - bh/2 - 3, bw + 6, bh + 6, bh) : g2.rect(x - bw/2 - 3, L.hitY - bh/2 - 3, bw + 6, bh + 6); g2.stroke();
+    g2.shadowBlur = 0; g2.globalAlpha = 1;
   }
 }
 function drawFx(){
@@ -840,17 +949,38 @@ function drawFx(){
 function drawJudgement(L){
   const m = game.msg; if (!m) return;
   const a = (performance.now() - m.t)/600; if (a > 1) return;
-  const col = { perfect:'#ffe27a', great:'#33d1c4', good:'#f6ead2', miss:'#ff6f61' }[m.kind];
-  g2.save(); g2.globalAlpha = 1-a; g2.fillStyle = col;
-  g2.font = `900 ${Math.round(Math.min(W*0.09,40)*(1+0.15*(1-a)))}px ${FONT()}`;
-  g2.textAlign = 'center'; g2.fillText(m.text, W/2, L.hitY*0.42 - a*20);
+  const col = { perfect:'#3ff3ff', great:'#ffcf4a', good:'#ffffff', miss:'#ff2fa0' }[m.kind];
+  g2.save(); g2.globalAlpha = 1-a; g2.fillStyle = col; g2.shadowColor = col; g2.shadowBlur = 14;
+  if (LANG !== 'ar' && 'letterSpacing' in g2) g2.letterSpacing = '3px';
+  g2.font = `${LANG === 'ar' ? '' : 'italic '}900 ${Math.round(Math.min(W*0.09,40)*(1+0.15*(1-a)))}px ${FONT()}`;
+  g2.textAlign = 'center';
+  const jy = L.hitY*0.42 - a*20;
+  if (m.kind === 'perfect'){
+    const ch = g2.createLinearGradient(0, jy - 34, 0, jy + 4);
+    ch.addColorStop(0, '#e6f7ff'); ch.addColorStop(0.45, '#9fd8ff'); ch.addColorStop(0.5, '#ffffff'); ch.addColorStop(0.52, '#3b1a5c'); ch.addColorStop(0.75, '#ff7ad1'); ch.addColorStop(1, '#ffd6f0');
+    g2.shadowColor = '#ff2fa0'; g2.fillStyle = ch;
+  }
+  g2.save(); g2.shadowBlur = 0; g2.strokeStyle = 'rgba(20,6,36,.85)'; g2.lineWidth = 5; g2.lineJoin = 'round'; g2.strokeText(m.text, W/2, jy); g2.restore();
+  g2.fillText(m.text, W/2, jy);
+  g2.restore();
+}
+function drawStreak(L){
+  if (!game || game.tutorial || game.combo < 2) return;
+  const y = L.hitY*0.42 + 30, mult = Math.min(4, 1 + Math.floor(game.combo/10)), prog = mult >= 4 ? 1 : (game.combo % 10)/10;
+  g2.save(); g2.textAlign = 'center'; g2.fillStyle = '#ffcf4a'; g2.shadowColor = '#ffcf4a'; g2.shadowBlur = 8;
+  if (LANG !== 'ar' && 'letterSpacing' in g2) g2.letterSpacing = '4px';
+  g2.font = `12px ${FONT()}`; g2.fillText(`×${game.combo} ${tr('streak')}`, W/2, y);
+  const bw = Math.min(160, W*0.4);
+  g2.shadowBlur = 0; g2.fillStyle = 'rgba(255,255,255,.12)'; g2.fillRect(W/2 - bw/2, y + 8, bw, 4);
+  const gr = g2.createLinearGradient(W/2 - bw/2, 0, W/2 + bw/2, 0); gr.addColorStop(0, '#ff2fa0'); gr.addColorStop(1, '#3ff3ff');
+  g2.fillStyle = gr; g2.shadowColor = '#ff2fa0'; g2.shadowBlur = 8; g2.fillRect(W/2 - bw/2, y + 8, bw*prog, 4);
   g2.restore();
 }
 function drawCountIn(L, t){
   if (t >= 0 || !game) return;
   const n = Math.ceil(-t / game.beat);
   if (n > 4) return;
-  g2.fillStyle = '#f2b84b'; g2.font = `900 ${Math.round(W*0.22)}px ${FONT()}`;
+  g2.fillStyle = '#fff'; g2.shadowColor = '#ff2fa0'; g2.shadowBlur = 24; g2.font = `italic 900 ${Math.round(W*0.22)}px ${FONT()}`;
   g2.textAlign = 'center'; g2.textBaseline = 'middle';
   g2.fillText(String(n), W/2, L.hitY*0.4);
   g2.font = `600 18px ${FONT()}`; g2.fillStyle = '#f6ead2';
@@ -884,10 +1014,10 @@ function frame(){
   drawFx();
   drawTutorial(L, t);
   if (game && !game.tutorial){
-    drawJudgement(L); drawCountIn(L, t);
+    drawJudgement(L); drawStreak(L); drawCountIn(L, t);
     document.getElementById('hudScore').textContent = game.demo ? 'DEMO' : game.score.toLocaleString();
     const mult = Math.min(4, 1 + Math.floor(game.combo/10));
-    document.getElementById('hudCombo').textContent = (game.demo ? '' : LEVELS[game.level]) + (game.combo > 1 ? ` · ${game.combo} ${tr('combo')} ×${mult}` : '');
+    document.getElementById('hudCombo').textContent = (game.demo ? '' : LEVELS[game.level]) + (game.combo > 1 ? ` · ×${mult}` : '');
     if (!game.paused && ctx.currentTime > game.end) finish();
   }
   requestAnimationFrame(frame);
