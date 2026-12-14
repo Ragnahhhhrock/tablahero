@@ -272,7 +272,7 @@ const STR = {
     saveTitle:'Save your score', save:'Save', saved:'Saved!', name:'Your name', noScores:'No scores yet. Be the first!',
     online:'Worldwide table', local:'Scores on this device', badge:'Part of 30 Products 30 Days', qahwa:'Buy me a qahwa · $5', lang:'العربية',
     Doum:'Doum', Tek:'Tek', Ka:'Ka', glyph:{D:'D',T:'T',K:'K'},
-    perfect:'PERFECT', great:'GREAT', good:'GOOD', miss:'MISS', levels:['Easy','Normal','Hard','Master'],
+    perfect:'PERFECT', great:'GREAT', good:'GOOD', miss:'MISS', levels:['Beginner','Easy','Normal','Hard'],
     levelUp:'LEVEL UP', easing:'EASING OFF', dancer:'A DANCER JOINS!', roll:'ROLL', rollBig:'ROLL!', rollMiss:'ROLL MISSED',
     circle:'↻ CIRCLE THE DRUM', half:'HALF SWEEP', full:'FULL CIRCLE!', sweepMiss:'SWEEP MISSED', combo:'combo', streak:'STREAK', maqsum:'Maqsum', bpm:'BPM', howTo:'How to play', gotIt:'GOT IT', tutTitle:'HOW TO PLAY', stage:'Rhythm', unlocked:'New rhythm unlocked', next:'NEXT', replay:'Replay', needAcc:'Reach 70% accuracy to unlock the next rhythm', allDone:'Every rhythm unlocked!',
     Score:'Score', Accuracy:'Accuracy', 'Max combo':'Max combo', 'Top level':'Top level', Best:'Best', Perfect:'Perfect', Great:'Great', Good:'Good', Miss:'Miss', 'Bonus moves':'Bonus moves', 'Bonus points':'Bonus points',
@@ -282,7 +282,7 @@ const STR = {
     saveTitle:'احفظ نتيجتك', save:'احفظ', saved:'تم الحفظ!', name:'اسمك', noScores:'لا توجد نتائج بعد. كن الأول!',
     online:'الترتيب العالمي', local:'النتائج على هذا الجهاز', badge:'جزء من تحدي 30 منتجاً في 30 يوماً', qahwa:'اشترِ لي قهوة · 5$', lang:'English',
     Doum:'دُم', Tek:'تَك', Ka:'كا', glyph:{D:'د',T:'ت',K:'ك'},
-    perfect:'ممتاز', great:'رائع', good:'جيد', miss:'فاتتك', levels:['سهل','عادي','صعب','محترف'],
+    perfect:'ممتاز', great:'رائع', good:'جيد', miss:'فاتتك', levels:['مبتدئ','سهل','عادي','صعب'],
     levelUp:'مستوى أعلى', easing:'تخفيف', dancer:'انضمت راقصة!', roll:'رولّ', rollBig:'رولّ!', rollMiss:'فاتك الرولّ',
     circle:'↻ ارسم دائرة حول الطبلة', half:'نصف دائرة', full:'دائرة كاملة!', sweepMiss:'فاتتك الدائرة', combo:'سلسلة', streak:'سلسلة', maqsum:'مقسوم', bpm:'نبضة/د', howTo:'طريقة اللعب', gotIt:'فهمت', tutTitle:'طريقة اللعب', stage:'الإيقاع', unlocked:'إيقاع جديد مفتوح', next:'التالي', replay:'أعد', needAcc:'حقق دقة 70٪ لفتح الإيقاع التالي', allDone:'فتحت كل الإيقاعات!',
     Score:'النتيجة', Accuracy:'الدقة', 'Max combo':'أطول سلسلة', 'Top level':'أعلى مستوى', Best:'الأفضل', Perfect:'ممتاز', Great:'رائع', Good:'جيد', Miss:'فائت', 'Bonus moves':'حركات إضافية', 'Bonus points':'نقاط إضافية',
@@ -324,7 +324,7 @@ function loadTrack(){
     .then(b => (trackBufs[T.url] = b)).catch(e => { trackLoads[T.url] = null; throw e; });
   return trackLoads[T.url].then(b => (trackBuf = b));
 }
-const WIN = { perfect:0.045, great:0.09, good:0.14 };
+const WIN = { perfect:0.06, great:0.11, good:0.17 };   // forgiving windows for phones
 const PTS = { perfect:300, great:200, good:100 };
 
 const S = { rhythm:'maqsum', bpm:100, speed:1, calib:0, back:'track', offset:0 };
@@ -454,10 +454,10 @@ const LEVELS = { get length(){ return 4; } }; [0,1,2,3].forEach(i => Object.defi
 function barPattern(r, level, b, phase, bars){
   if (b === bars-1) return 'D...............';
   const pos = (b+phase)%4;
-  if (level === 0) return r.easy;
-  if (level === 1) return r.normal;
-  if (level === 2) return pos === 3 ? r.fill : r.normal;
-  return pos % 2 ? r.fill : r.normal;
+  if (level === 0) return r.easy.replace(/[TK]/g, '.');   // Doums only
+  if (level === 1) return r.easy;
+  if (level === 2) return r.normal;
+  return pos === 3 ? r.fill : r.normal;
 }
 function recentAccuracy(g){
   const j = g.notes.filter(n => n.judged).slice(-12);
@@ -471,8 +471,10 @@ function generateBars(g, t){
     if ((b+g.phase)%4 === 0 && b > 0){
       const acc = g.demo ? 1 : recentAccuracy(g);
       const old = g.level;
-      if (acc !== null && acc >= 0.8) g.level = Math.min(3, g.level+1);
-      else if (acc !== null && acc < 0.45) g.level = Math.max(0, g.level-1);
+      // ramp gently: stay at least two phrases on a level, step up only when playing well
+      g.held = (g.held || 0) + 1;
+      if (acc !== null && acc >= 0.85 && g.held >= 2){ g.level = Math.min(3, g.level+1); g.held = 0; }
+      else if (acc !== null && acc < 0.6 && g.level > 0){ g.level--; g.held = 0; }
       g.peak = Math.max(g.peak, g.level);
       if (g.level !== old){ g.levelMsg = { up: g.level > old, at: at(b*16) }; if (!g.tutorial) track(g.level > old ? 'level_up' : 'level_down', { level: g.level, level_name: STR.en.levels[g.level] }); }
     }
@@ -481,11 +483,11 @@ function generateBars(g, t){
     // and a finger roll on the last beat of the phrase once the player is past Easy.
     const pos = (b+g.phase)%4, phrase = Math.floor((b+g.phase)/4);
     let freeFrom = 16;
-    if (b < g.bars-1 && pos === 2 && phrase >= 1){
+    if (b < g.bars-1 && pos === 2 && phrase >= 1 && g.level >= 1){
       g.bonus.push({ type:'sweep', t:at(b*16+8), dur:at(b*16+16) - at(b*16+8), best:0, done:false });
       freeFrom = 8;
     }
-    if (b < g.bars-1 && pos === 3 && g.level >= 1){
+    if (b < g.bars-1 && pos === 3 && g.level >= 2){
       g.bonus.push({ type:'roll', lane: phrase%2 ? 'T' : 'K', t:at(b*16+12), dur:at(b*16+16) - at(b*16+12), taps:0, done:false });
       freeFrom = 12;
     }
