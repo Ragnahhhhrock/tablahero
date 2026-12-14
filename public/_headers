@@ -7,5 +7,5 @@
 
 /og-image.png
   Cache-Control: public, max-age=86400
-/track.mp3
+/track-*
   Cache-Control: public, max-age=604800

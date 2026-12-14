@@ -179,7 +179,7 @@
 // Traditional rhythms (public domain). Each is a stage: clear one with 70%+ accuracy to unlock the next.
 // scale = 8 MIDI notes for the synth melody (12-tone approximations of each maqam).
 const STAGES = [
-  { id:'maqsum',  en:'Maqsum',  ar:'مقسوم', bpm:100, track:true, scale:[62,63,66,67,69,70,72,74],
+  { id:'maqsum',  en:'Maqsum',  ar:'مقسوم', bpm:103, scale:[62,63,66,67,69,70,72,74],
     easy:'D.T...T.D...T...', normal:'D.T.K.T.D.K.T.K.', fill:'D.TKT.TKD.KTKTKT' },
   { id:'baladi',  en:'Baladi',  ar:'بلدي',  bpm:96,  scale:[62,64,66,67,69,71,72,74],
     easy:'D.D...T.D...T...', normal:'D.D.K.T.D.K.T.K.', fill:'D.D.KTTKD.KTKTKT' },
@@ -245,15 +245,24 @@ const LANE_COLOR = {K:'#ff2fa0', D:'#ffcf4a', T:'#3ff3ff'};
 const BARS = 16;
 // Built-in music track: "بطل الطبلة" (Suno, vocal). ~102.7 BPM with slight drift, so beats follow a
 // fitted tempo map: beat i (0 = first downbeat) is at polyval(beatFit, i) seconds. Track bar 0 is the count-in.
-const TRACK = { url:'track.mp3', bpm:102.65, beatFit:[-1.337163473e-08, -3.237489694e-06, 0.5865872071, 0.1708588673], bars:76, phase:1 };
+// Vocal songs (Suno). Tempo drifts slightly, so beat i (0 = first downbeat) is at polyval(beatFit, i) s.
+// Track bar 0 is the count-in; the chart covers the bars after it.
+const TRACKS = {
+  maqsum: { url:'track-maqsum.mp3', title:'بطل الطبلة', bpm:102.65, beatFit:[-1.337163473e-08, -3.237489694e-06, 0.5865872071, 0.1708588673], bars:76, phase:1 },
+  baladi: { url:'track-baladi.mp3', title:'دوم تك', bpm:95.95, beatFit:[5.218006943e-09, -2.207162947e-06, 0.6252725136, 0.2618185925], bars:65, phase:1 },
+};
+STAGES.forEach(r => { r.track = TRACKS[r.id] || null; });
+let TRACK = TRACKS.maqsum;
 const trackBeat = i => TRACK.beatFit.reduce((a, c) => a*i + c, 0);
-let trackBuf = null, trackLoading = null;
+const trackBufs = {}, trackLoads = {};
+let trackBuf = null;
 function loadTrack(){
-  if (trackBuf) return Promise.resolve(trackBuf);
-  if (!trackLoading) trackLoading = fetch(TRACK.url).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+  const T = TRACK;
+  if (trackBufs[T.url]) return Promise.resolve(trackBuf = trackBufs[T.url]);
+  if (!trackLoads[T.url]) trackLoads[T.url] = fetch(T.url).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
     .then(a => new Promise((ok, no) => ctx.decodeAudioData(a, ok, no)))
-    .then(b => (trackBuf = b)).catch(e => { trackLoading = null; throw e; });
-  return trackLoading;
+    .then(b => (trackBufs[T.url] = b)).catch(e => { trackLoads[T.url] = null; throw e; });
+  return trackLoads[T.url].then(b => (trackBuf = b));
 }
 const WIN = { perfect:0.045, great:0.09, good:0.14 };
 const PTS = { perfect:300, great:200, good:100 };
@@ -494,6 +503,7 @@ async function startGame(demo){
   initAudio();
   const stage = STAGES[stageCur];
   S.rhythm = stage.id; S.bpm = stage.bpm; S.back = stage.track ? 'track' : 'synth';
+  if (stage.track){ TRACK = stage.track; trackBuf = trackBufs[TRACK.url] || null; }
   const useTrack = S.back === 'track';
   if (useTrack && !trackBuf){
     const btns = ['playBtn','againBtn'].map(id => document.getElementById(id));
@@ -528,7 +538,7 @@ async function startGame(demo){
     if (when >= ctx.currentTime) src.start(when); else src.start(ctx.currentTime, ctx.currentTime - when);
   }
   game = { start, tm, beat, notes:[], bars, nextBar:0, phase: withTrack ? TRACK.phase : 0, level:0, peak:0, total:0, levelMsg:null, bonus:[], bonusPts:0, bonusHits:0, runOut, src, demo, score:0, combo:0, maxCombo:0,
-           counts:{perfect:0,great:0,good:0,miss:0}, end: withTrack ? t0 + trackBuf.duration + 0.2 : start + bars*beat*4 + 1.2, bpm: Math.round(bpm), msg:null,
+           counts:{perfect:0,great:0,good:0,miss:0}, end: withTrack ? t0 + trackBuf.duration + 0.2 : start + bars*beat*4 + 1.2, bpm: Math.round(bpm), song: withTrack ? TRACK.title : '', msg:null,
            travel: 1.5 / S.speed };
   show(null);
   game.session = null;
@@ -1228,6 +1238,7 @@ function drawCountIn(L, t){
   g2.fillText(String(n), W/2, L.hitY*0.4);
   g2.font = `600 18px ${FONT()}`; g2.fillStyle = '#f6ead2';
   g2.fillText(stageName(RHYTHMS[S.rhythm]) + ' · ' + game.bpm + ' ' + tr('bpm'), W/2, L.hitY*0.4 + W*0.15);
+  if (S.back === 'track' && RHYTHMS[S.rhythm].track){ g2.font = `800 ${Math.round(W*0.05)}px Cairo, system-ui, sans-serif`; g2.fillText('♪ ' + RHYTHMS[S.rhythm].track.title, W/2, L.hitY*0.4 + W*0.24); }
 }
 
 let last = performance.now();
@@ -1276,7 +1287,7 @@ function finish(){
   let best = 0; try { best = +localStorage.getItem(key) || 0; } catch {}
   const isBest = g.score > best;
   if (isBest) try { localStorage.setItem(key, g.score); } catch {}
-  document.getElementById('resTitle').textContent = `${tr('stage')} ${stageCur+1} · ${stageName(RHYTHMS[S.rhythm])} · ${g.bpm} ${tr('bpm')}`;
+  document.getElementById('resTitle').textContent = `${tr('stage')} ${stageCur+1} · ${stageName(RHYTHMS[S.rhythm])}${g.song ? ' · ♪ ' + g.song : ''} · ${g.bpm} ${tr('bpm')}`;
   // stage progression
   const passed = acc >= PASS_ACC, last = STAGES.length - 1;
   let unlockMsg = '';
