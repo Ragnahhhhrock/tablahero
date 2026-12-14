@@ -188,7 +188,7 @@ const STAGES = [
     easy:'D.T...T.D...T...', normal:'D.T.K.T.D.K.T.K.', fill:'D.TKT.TKD.KTKTKT' },
   { id:'baladi',  en:'Baladi',  ar:'بلدي',  bpm:96,  scale:[62,64,66,67,69,71,72,74],
     easy:'D.D...T.D...T...', normal:'D.D.K.T.D.K.T.K.', fill:'D.D.KTTKD.KTKTKT' },
-  { id:'saidi',   en:'Saidi',   ar:'صعيدي', bpm:104, scale:[62,63,65,67,69,70,72,74],
+  { id:'saidi',   en:'Saidi',   ar:'صعيدي', bpm:110, scale:[62,63,65,67,69,70,72,74],
     easy:'D.T...D.D...T...', normal:'D.T.K.D.D.K.T.K.', fill:'D.TKKTD.D.KTKTKT' },
   { id:'wahda',   en:'Wahda',   ar:'وحدة',  bpm:92,  scale:[62,64,65,67,69,70,73,74],
     easy:'D.....T.....T...', normal:'D.K...T.K.K.T.K.', fill:'D.K.K.T.K.KTT.KT' },
@@ -269,6 +269,7 @@ const BARS = 16;
 const TRACKS = {
   maqsum: { url:'track-maqsum.mp3', title:'بطل الطبلة', titleEn:'Tabla Hero', bpm:102.65, beatFit:[-1.337163473e-08, -3.237489694e-06, 0.5865872071, 0.1708588673], bars:76, phase:1 },
   baladi: { url:'track-baladi.mp3', title:'دوم تك', titleEn:'Doum Tek', bpm:95.95, beatFit:[5.218006943e-09, -2.207162947e-06, 0.6252725136, 0.2618185925], bars:65, phase:1 },
+  saidi:  { url:'track-saidi.mp3', title:'ليلة فرح والدنيا', titleEn:'Laylat Farah Waldunya', bpm:110, beatFit:[-1.813713205e-09, -2.112199285e-05, 0.5506652993, 0.3402147411], bars:74, phase:1 },
 };
 STAGES.forEach(r => { r.track = TRACKS[r.id] || null; });
 let TRACK = TRACKS.maqsum;

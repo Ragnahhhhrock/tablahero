@@ -6,7 +6,7 @@ Mobile-first rhythm game for the tabla (darbuka), the Arabic goblet drum. Play a
 
 - One screen, one button: **PLAY**. No settings.
 - Three pads: **Ka** (left), **Doum** (centre), **Tek** (right). Multi-touch, haptics, keyboard (←/Z, Space/X, →/C).
-- Seven rhythm stages. Maqsum plays `track-maqsum.mp3` ("بطل الطبلة") and Baladi plays `track-baladi.mp3` ("دوم تك"), both Suno vocal songs beat-mapped with a cubic tempo fit (`TRACKS` in index.html); other stages use synth backing.
+- Seven rhythm stages. Maqsum plays `track-maqsum.mp3` ("بطل الطبلة") , Baladi plays `track-baladi.mp3` ("دوم تك") and Saidi plays `track-saidi.mp3` ("ليلة فرح والدنيا"), both Suno vocal songs beat-mapped with a cubic tempo fit (`TRACKS` in index.html); other stages use synth backing.
 - Adaptive difficulty: every run starts on **Easy**. At each 4-bar phrase, accuracy ≥ 80% over the last 12 notes levels up (Easy → Normal → Hard → Master); under 45% eases off.
 - Judgement: Perfect ±45 ms, Great ±90 ms, Good ±140 ms, combo multiplier up to ×4, grade S–D, best score saved locally.
 - 3D darbuka in the pad area: left rim = Ka, centre = Doum, right rim = Tek. Animated guide hands show where and when to strike each upcoming note, and mirror the player's taps.
