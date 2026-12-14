@@ -1,7 +1,7 @@
 {
-  "name": "Tabla Hero",
+  "name": "Tabla Hero - بطل الطبلة",
   "short_name": "Tabla Hero",
-  "description": "The Arabic drum rhythm game. Tap Doum, Tek and Ka in time with traditional rhythms.",
+  "description": "The Arabic drum rhythm game. Tap Doum, Tek and Ka in time with traditional rhythms. | لعبة إيقاع الطبلة العربية. انقر دُم وتَك وكا مع الإيقاعات التقليدية.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -9,10 +9,27 @@
   "background_color": "#0a0614",
   "theme_color": "#0a0614",
   "lang": "en",
-  "categories": ["games", "music"],
+  "categories": [
+    "games",
+    "music"
+  ],
   "icons": [
-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
-    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
   ]
 }

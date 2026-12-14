@@ -3,7 +3,7 @@
 <style>
 html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#0a0614}
 .wrap{position:relative;width:1200px;height:630px;overflow:hidden;background:linear-gradient(#0a0614 0%,#1a0833 45%,#3a0b4f 62%,#0a0614 62.2%)}
-.sun{position:absolute;left:600px;top:150px;width:360px;height:360px;margin-left:-180px;border-radius:50%;
+.sun{position:absolute;left:860px;top:150px;width:360px;height:360px;margin-left:-180px;border-radius:50%;
  background:linear-gradient(#ffcf4a 0%,#ff7a3d 45%,#ff2fa0 100%);
  -webkit-mask:linear-gradient(#000 0 52%,transparent 52% 56%,#000 56% 64%,transparent 64% 69%,#000 69% 76%,transparent 76% 82%,#000 82% 87%,transparent 87%);
  filter:drop-shadow(0 0 40px #ff2fa0aa)}
@@ -14,11 +14,11 @@ html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#0a0614}
 .horizon{position:absolute;left:0;right:0;top:390px;height:3px;background:#ff2fa0;box-shadow:0 0 20px #ff2fa0}
 .title{position:absolute;left:0;right:0;top:118px;text-align:center}
 .ar{font-family:Cairo;font-weight:900;font-size:56px;color:#ffcf4a;text-shadow:0 0 14px #ffcf4a,0 0 30px #ff7a3d;line-height:1}
-.chrome{font-family:Audiowide;font-style:italic;font-size:150px;line-height:1.05;letter-spacing:4px;
+.chrome{font-family:Audiowide;font-style:italic;font-size:128px;line-height:1.05;letter-spacing:4px;
  background:linear-gradient(#e6f7ff 0%,#9fd8ff 38%,#fff 49%,#3b1a5c 51%,#ff7ad1 70%,#ffd6f0 100%);-webkit-background-clip:text;color:transparent;
  -webkit-text-stroke:2px #ffffff66;filter:drop-shadow(0 0 10px #ff2fa0) drop-shadow(0 6px 0 #2a0b3d)}
-.hero{font-family:Monoton;font-size:66px;letter-spacing:16px;color:#3ff3ff;text-shadow:0 0 12px #3ff3ff,0 0 30px #3ff3ff;margin-top:-6px;padding-left:16px}
-.tag{position:absolute;left:0;right:0;bottom:34px;text-align:center;font-family:Audiowide;font-size:28px;color:#fff;letter-spacing:2px;text-shadow:0 0 10px #ff2fa0}
+.hero{font-family:Monoton;font-size:60px;letter-spacing:16px;color:#3ff3ff;text-shadow:0 0 12px #3ff3ff,0 0 30px #3ff3ff;margin-top:-6px;padding-left:16px}
+.tag{position:absolute;left:0;right:0;bottom:30px;text-align:center;font-family:Audiowide;font-size:28px;color:#fff;letter-spacing:2px;text-shadow:0 0 10px #ff2fa0}
 .tag b{color:#ffcf4a;font-weight:400}
 .skyline{position:absolute;left:0;right:0;top:330px;height:62px;background:#0a0614;
  clip-path:polygon(0 100%,0 60%,6% 60%,6% 30%,8% 20%,10% 30%,10% 60%,18% 60%,18% 45%,26% 45%,26% 70%,34% 70%,34% 10%,35% 0,36% 10%,36% 70%,62% 70%,62% 40%,70% 40%,70% 55%,80% 55%,80% 15%,81.5% 0,83% 15%,83% 55%,92% 55%,92% 35%,100% 35%,100% 100%)}
@@ -28,8 +28,59 @@ html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#0a0614}
 <div style="position:absolute;left:0;right:0;top:0;height:390px;overflow:hidden"><div class="sun"></div></div><canvas id="sk" width="1200" height="392" style="position:absolute;left:0;top:0"></canvas><div class="horizon"></div><div class="grid"><i></i></div>
 <span class="tri" style="left:150px;top:90px;background:#3ff3ff;filter:drop-shadow(0 0 8px #3ff3ff);transform:rotate(-12deg)"></span>
 <span class="tri" style="right:150px;top:60px;background:#ff2fa0;filter:drop-shadow(0 0 8px #ff2fa0);transform:rotate(15deg)"></span>
-<div class="title" style="top:40px"><div class="ar">طبلة</div><div class="chrome">TABLA</div><div class="hero">HERO</div></div>
-<div class="tag">The Arabic drum rhythm game · <b>Doum · Tek · Ka</b></div>
+<canvas id="drum" width="1200" height="630" style="position:absolute;left:0;top:0"></canvas>
+<script>
+(function(){
+const c=document.getElementById('drum').getContext('2d');
+const cx=880, top=172, rx=118, ry=36, neckY=top+200, neck=32, baseY=top+318, base=74;
+function body(){ const p=new Path2D();
+  p.moveTo(cx-rx,top); p.bezierCurveTo(cx-rx-34,top+95,cx-neck-44,neckY-40,cx-neck,neckY);
+  p.bezierCurveTo(cx-neck+4,neckY+60,cx-base-6,baseY-40,cx-base,baseY);
+  p.ellipse(cx,baseY,base,base*0.28,0,Math.PI,0,true);
+  p.bezierCurveTo(cx+base+6,baseY-40,cx+neck-4,neckY+60,cx+neck,neckY);
+  p.bezierCurveTo(cx+neck+44,neckY-40,cx+rx+34,top+95,cx+rx,top); p.closePath(); return p; }
+// floor reflection + shadow
+c.save(); c.globalAlpha=.55; const sh=c.createRadialGradient(cx,baseY+8,10,cx,baseY+8,170); sh.addColorStop(0,'#ff2fa0aa'); sh.addColorStop(1,'#ff2fa000');
+c.fillStyle=sh; c.beginPath(); c.ellipse(cx,baseY+8,170,38,0,0,Math.PI*2); c.fill(); c.restore();
+// shell with cylindrical shading
+const P=body();
+c.save(); c.shadowColor='#ff2fa0'; c.shadowBlur=40;
+const g=c.createLinearGradient(cx-rx,0,cx+rx,0);
+g.addColorStop(0,'#12061f'); g.addColorStop(.22,'#4a1a6e'); g.addColorStop(.38,'#c86bff'); g.addColorStop(.46,'#ffe1fb'); g.addColorStop(.55,'#9b3fd6'); g.addColorStop(.8,'#2a0c3e'); g.addColorStop(1,'#07030f');
+c.fillStyle=g; c.fill(P); c.restore();
+// inlay bands (mother-of-pearl style), clipped to the shell
+c.save(); c.clip(P);
+function band(y, amp, col, w){ c.strokeStyle=col; c.lineWidth=w; c.shadowColor=col; c.shadowBlur=10; c.beginPath();
+  for(let x=cx-rx-20;x<=cx+rx+20;x+=4){ const t=(x-cx)/rx; const yy=y+Math.sin(x*0.16)*amp + t*t*14; x===cx-rx-20?c.moveTo(x,yy):c.lineTo(x,yy);} c.stroke(); }
+band(top+34,0,'#ffcf4a',3); band(top+58,7,'#3ff3ff',2.5); band(top+82,0,'#ffcf4a',3);
+// diamond row
+c.fillStyle='#ffcf4a'; c.shadowColor='#ffcf4a'; c.shadowBlur=8;
+for(let i=-6;i<=6;i++){ const x=cx+i*22, t=i/6, y=top+112+t*t*10, sq=Math.cos(t*1.3);
+  c.beginPath(); c.moveTo(x,y-9); c.lineTo(x+7*sq,y); c.lineTo(x,y+9); c.lineTo(x-7*sq,y); c.closePath(); c.globalAlpha=.4+.6*sq; c.fill(); }
+c.globalAlpha=1;
+band(neckY-6,0,'#ff2fa0',3); band(neckY+55,0,'#3ff3ff',2.5); band(baseY-20,5,'#ffcf4a',2.5);
+// specular streak
+const sp=c.createLinearGradient(cx-40,0,cx-10,0); sp.addColorStop(0,'#fff0'); sp.addColorStop(.5,'#ffffff88'); sp.addColorStop(1,'#fff0');
+c.fillStyle=sp; c.fillRect(cx-40,top,30,baseY-top);
+c.restore();
+// outline glow
+c.save(); c.strokeStyle='#3ff3ff'; c.lineWidth=2; c.shadowColor='#3ff3ff'; c.shadowBlur=14; c.stroke(P); c.restore();
+// drum head: rim + skin
+c.save();
+const rim=c.createLinearGradient(cx-rx,0,cx+rx,0); rim.addColorStop(0,'#5a5a7a'); rim.addColorStop(.45,'#ffffff'); rim.addColorStop(1,'#3a3a55');
+c.fillStyle=rim; c.beginPath(); c.ellipse(cx,top,rx+6,ry+6,0,0,Math.PI*2); c.fill();
+const skin=c.createRadialGradient(cx-30,top-12,8,cx,top,rx); skin.addColorStop(0,'#fff6e0'); skin.addColorStop(.6,'#f2dcb0'); skin.addColorStop(1,'#b9925e');
+c.fillStyle=skin; c.beginPath(); c.ellipse(cx,top,rx,ry,0,0,Math.PI*2); c.fill();
+// neon strike zones like the game: doum centre, tek/ka rim
+c.lineWidth=3; c.strokeStyle='#ffcf4a'; c.shadowColor='#ffcf4a'; c.shadowBlur=14; c.beginPath(); c.ellipse(cx,top+2,34,10,0,0,Math.PI*2); c.stroke();
+c.strokeStyle='#3ff3ff'; c.shadowColor='#3ff3ff'; c.beginPath(); c.ellipse(cx+rx*0.78,top-3,22,7,0,0,Math.PI*2); c.stroke();
+c.strokeStyle='#ff2fa0'; c.shadowColor='#ff2fa0'; c.beginPath(); c.ellipse(cx-rx*0.78,top-3,22,7,0,0,Math.PI*2); c.stroke();
+c.lineWidth=3; c.strokeStyle='#ff2fa0'; c.shadowBlur=18; c.beginPath(); c.ellipse(cx,top,rx+6,ry+6,0,0,Math.PI*2); c.stroke();
+c.restore();
+})();
+</script>
+<div class="title" style="top:60px;left:40px;right:auto;width:620px"><div class="ar">بطل الطبلة</div><div class="chrome">TABLA</div><div class="hero">HERO</div></div>
+<div class="tag" style="left:40px;right:auto;width:620px;bottom:70px;line-height:1.5">The Arabic drum rhythm game<br><b style="font-family:Cairo;font-weight:800;font-size:32px">لعبة إيقاع الطبلة العربية</b></div>
 <div class="scan"></div></div><script>const W=1200,g2=document.getElementById("sk").getContext("2d");
 function minaretPath(P, x, base, h, w){
   const sh = base - h*0.86;                       // top of the shaft
