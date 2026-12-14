@@ -708,6 +708,106 @@ function drawMosqueSkyline(hY, t){
   }
   g2.restore();
 }
+// ---------- Desert scenery: dunes, camel caravan, palms with dates, bedouin tents, shisha smoke ----------
+const skyHm = hY => Math.min(hY*0.62, 240);
+function drawCamel(P, x, y, s, t, dir){
+  // s = body length; y = ground line; dir = -1 walks left
+  const m = dir, bh = s*0.55, by = y - s*0.62;
+  P.ellipse(x, by, s*0.42, s*0.18, 0, 0, Math.PI*2);                       // body
+  P.moveTo(x - s*0.18*m, by - s*0.1); P.quadraticCurveTo(x - s*0.05*m, by - s*0.42, x + s*0.12*m, by - s*0.1); P.closePath(); // hump
+  P.moveTo(x + s*0.34*m, by - s*0.05); P.quadraticCurveTo(x + s*0.58*m, by - s*0.05, x + s*0.6*m, by - s*0.42);           // neck
+  P.lineTo(x + s*0.72*m, by - s*0.44); P.lineTo(x + s*0.74*m, by - s*0.36); P.lineTo(x + s*0.64*m, by - s*0.34);
+  P.quadraticCurveTo(x + s*0.5*m, by + s*0.08, x + s*0.3*m, by + s*0.1); P.closePath();
+  for (let k = 0; k < 4; k++){                                               // walking legs
+    const lx = x + (k < 2 ? -s*0.28 : s*0.24)*m + (k%2 ? s*0.06 : 0)*m, sw = Math.sin(t*5 + k*Math.PI*0.5 + x*0.01)*s*0.09;
+    P.moveTo(lx - s*0.03, by + s*0.12); P.lineTo(lx + s*0.03, by + s*0.12); P.lineTo(lx + sw + s*0.02, y); P.lineTo(lx + sw - s*0.02, y); P.closePath();
+  }
+}
+function drawDesert(hY, t){
+  const Hm = skyHm(hY), ridge = hY - Hm*0.16;
+  // two dune layers
+  g2.save();
+  for (const [amp, base, col, rim, sp] of [[Hm*0.08, ridge - Hm*0.05, '#2a0b40', 'rgba(255,122,61,.45)', 0.004], [Hm*0.06, ridge, '#1c0830', 'rgba(255,47,160,.5)', 0.0065]]){
+    const P = new Path2D(); P.moveTo(0, hY);
+    for (let x = 0; x <= W + 8; x += 8) P.lineTo(x, base - amp*(0.6 + 0.4*Math.sin(x*sp + base)) );
+    P.lineTo(W, hY); P.closePath();
+    g2.fillStyle = col; g2.fill(P); g2.strokeStyle = rim; g2.lineWidth = 1.2; g2.stroke(P);
+  }
+  g2.restore();
+}
+function palmPath(P, x, base, h, lean, t){
+  const sway = Math.sin(t*0.9 + x)*h*0.015, tx = x + lean*h*0.25 + sway, ty = base - h;
+  // tapered trunk as a filled curve
+  P.moveTo(x - h*0.03, base); P.quadraticCurveTo(x + lean*h*0.05, base - h*0.5, tx - h*0.012, ty);
+  P.lineTo(tx + h*0.012, ty); P.quadraticCurveTo(x + lean*h*0.05 + h*0.03, base - h*0.5, x + h*0.03, base); P.closePath();
+  // fronds
+  for (let k = 0; k < 9; k++){
+    const a = -Math.PI + 0.25 + k*(Math.PI - 0.5)/8 + Math.sin(t*1.1 + k)*0.03, up = Math.abs(Math.sin(a)), L = h*(0.36 + 0.05*Math.cos(k*1.7));
+    const ex = tx + Math.cos(a)*L, ey = ty - L*0.2*up + L*0.6*(1 - up);   // arch out, tips droop
+    const mx = tx + Math.cos(a)*L*0.5, my = ty - L*(0.25 + 0.3*up);
+    const nx = -Math.sin(a)*h*0.02, ny = Math.cos(a)*h*0.02;
+    P.moveTo(tx, ty); P.quadraticCurveTo(mx + nx, my + ny, ex, ey); P.quadraticCurveTo(mx - nx, my - ny, tx, ty); P.closePath();
+  }
+  return [tx, ty];
+}
+function drawOasis(hY, t){
+  const Hm = skyHm(hY);
+  g2.save();
+  // bedouin tents on the sand in front of the wall
+  const T = new Path2D(), doors = [];
+  for (const [fx, fw] of [[0.31, 0.15], [0.69, 0.13]]){
+    const x = fx*W, w = W*fw, h = Math.max(14, Hm*0.15), b = hY;
+    T.moveTo(x - w/2, b); T.lineTo(x - w*0.42, b - h*0.55); T.quadraticCurveTo(x - w*0.3, b - h*0.75, x - w*0.18, b - h);
+    T.quadraticCurveTo(x, b - h*0.72, x + w*0.18, b - h); T.quadraticCurveTo(x + w*0.3, b - h*0.75, x + w*0.42, b - h*0.55); T.lineTo(x + w/2, b); T.closePath();
+    doors.push([x, b, w*0.12, h*0.6]);
+  }
+  g2.fillStyle = '#2a0b3d'; g2.fill(T); g2.strokeStyle = 'rgba(255,207,74,.85)'; g2.lineWidth = 1.5; g2.stroke(T);
+  g2.fillStyle = 'rgba(255,170,60,.8)';
+  for (const [x, b, w, h] of doors){ g2.beginPath(); g2.moveTo(x - w/2, b); g2.lineTo(x, b - h); g2.lineTo(x + w/2, b); g2.fill(); }
+  // camel caravan walking right-to-left across the sand in front of the city
+  const s = Math.max(24, Hm*0.24), span = W + s*8, C = new Path2D();
+  const lead = W + s*2 - ((t*W/45 + W*0.5) % span);
+  for (let k = 0; k < 4; k++){
+    const x = lead + k*s*1.35; if (x < -s || x > W + s) continue;
+    drawCamel(C, x, hY, s*(k ? 0.9 : 1), t + k*0.4, -1);
+    if (k === 0){ C.ellipse(x - s*0.04, hY - s*0.98, s*0.07, s*0.09, 0, 0, Math.PI*2); C.rect(x - s*0.11, hY - s*0.9, s*0.15, s*0.17); } // rider
+  }
+  g2.fillStyle = '#0d0418'; g2.fill(C); g2.strokeStyle = 'rgba(255,207,74,.6)'; g2.lineWidth = 1.2; g2.stroke(C);
+  // date palms framing the scene
+  const P = new Path2D(), crowns = [];
+  for (const [fx, fh, lean] of [[0.02, 0.85, 0.3], [0.13, 0.6, -0.25], [0.98, 0.8, -0.3], [0.87, 0.58, 0.25]]) crowns.push(palmPath(P, fx*W, hY, Hm*fh, lean, t));
+  g2.fillStyle = '#0b0415'; g2.fill(P); g2.strokeStyle = 'rgba(63,243,255,.45)'; g2.lineWidth = 1; g2.stroke(P);
+  // date clusters
+  g2.fillStyle = '#ffb03a';
+  for (const [cx, cy] of crowns) for (let k = 0; k < 9; k++){
+    const r = Math.max(1.6, Hm*0.012); g2.beginPath(); g2.arc(cx + ((k%3) - 1)*r*2.1 + (k>5 ? r : 0), cy + r*2 + Math.floor(k/3)*r*1.8, r, 0, Math.PI*2); g2.fill();
+  }
+  g2.restore();
+}
+function drawShishas(hY, t){
+  const sz = Math.max(34, Math.min(W*0.13, 60));
+  g2.save();
+  for (const [fx, col] of [[0.07, '#3ff3ff'], [0.93, '#ff2fa0']]){
+    const x = fx*W, b = hY + sz*1.5, P = new Path2D();
+    P.ellipse(x, b - sz*0.28, sz*0.24, sz*0.28, 0, 0, Math.PI*2);            // vase
+    P.rect(x - sz*0.04, b - sz*1.0, sz*0.08, sz*0.48);                        // stem
+    P.ellipse(x, b - sz*0.78, sz*0.16, sz*0.04, 0, 0, Math.PI*2);             // tray
+    P.moveTo(x - sz*0.09, b - sz*1.0); P.lineTo(x + sz*0.09, b - sz*1.0); P.lineTo(x + sz*0.06, b - sz*1.14); P.lineTo(x - sz*0.06, b - sz*1.14); P.closePath(); // bowl
+    g2.fillStyle = '#12061f'; g2.fill(P); g2.strokeStyle = col; g2.lineWidth = 1.5; g2.stroke(P);
+    const m = fx < 0.5 ? 1 : -1;                                                 // hose
+    g2.beginPath(); g2.moveTo(x + sz*0.2*m, b - sz*0.4); g2.quadraticCurveTo(x + sz*0.75*m, b - sz*0.2, x + sz*0.55*m, b + sz*0.02); g2.stroke();
+    g2.fillStyle = '#ff7a3d'; g2.beginPath(); g2.arc(x, b - sz*1.16, sz*0.035, 0, Math.PI*2); g2.fill(); // coal
+    // smoke: soft puffs rising and swirling
+    for (let k = 0; k < 9; k++){
+      const life = ((t*0.22 + k/9) % 1), rise = life*sz*2.4;
+      const px = x + Math.sin(life*6 + k*2.1 + t*0.7)*sz*0.22*life, py = b - sz*1.18 - rise, r = sz*(0.07 + life*0.28);
+      const gr = g2.createRadialGradient(px, py, 0, px, py, r);
+      gr.addColorStop(0, `rgba(235,220,255,${0.22*(1 - life)})`); gr.addColorStop(1, 'rgba(235,220,255,0)');
+      g2.fillStyle = gr; g2.fillRect(px - r, py - r, r*2, r*2);
+    }
+  }
+  g2.restore();
+}
 function horizonY(L){ return Math.round(L.hitY*0.5); }
 function drawBackground(t){
   const L = layout(), hY = horizonY(L);
@@ -731,7 +831,9 @@ function drawBackground(t){
   for (const [a0, a1] of SUN_GAPS){ const y0 = sy - r + (a0 + drift)*2*r, y1 = sy - r + (a1 + drift)*2*r; g2.fillRect(W/2 - r, y0, r*2, y1 - y0); }
   g2.restore();
   // minaret skyline with a pink neon horizon
+  drawDesert(hY, t);
   drawMosqueSkyline(hY, t);
+  drawOasis(hY, t);
   // grid floor rolling toward the player in time with the beat
   g2.fillStyle = '#0a0614'; g2.fillRect(0, hY, W, H - hY);
   const beat = game ? game.beat : 0.6, tt = game ? now() : t;
@@ -749,6 +851,7 @@ function drawBackground(t){
   g2.fillStyle = fade; g2.fillRect(0, hY, W, 40);
   g2.save(); g2.strokeStyle = '#ff2fa0'; g2.shadowColor = '#ff2fa0'; g2.shadowBlur = 12; g2.lineWidth = 2;
   g2.beginPath(); g2.moveTo(0, hY); g2.lineTo(W, hY); g2.stroke(); g2.restore();
+  drawShishas(hY, t);
   // hanging lanterns, gently swaying
   for (const [lx, ly, sc, col] of LANTERNS){
     const sway = Math.sin(t*1.3 + lx*9)*0.06, len = 30 + ly*L.hitY*0.6, x0 = lx*W;
