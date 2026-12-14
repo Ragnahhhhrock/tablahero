@@ -116,6 +116,11 @@
     padding:10px 26px;min-height:44px;min-width:200px;box-shadow:0 0 10px #3ff3ff88,inset 0 0 10px #3ff3ff44;text-shadow:0 0 8px #3ff3ff}
   .hsBtn:active{filter:brightness(1.3)}
   .btnRow{display:flex;gap:8px;width:100%;max-width:420px}
+  .diffRow{direction:ltr;display:flex;width:100%;max-width:420px;margin:0 0 10px;border:2px solid #3ff3ff88;border-radius:10px;overflow:hidden;background:rgba(10,6,20,.8)}
+  .diffRow button{flex:1;min-height:40px;border:0;background:transparent;color:#bfe9ff;font-family:Audiowide,"Trebuchet MS",sans-serif;font-size:12px;letter-spacing:1px;padding:6px 2px}
+  .diffRow button + button{border-left:1px solid #3ff3ff55}
+  .diffRow button.on{background:linear-gradient(90deg,#ff2fa0,#7a2cff);color:#fff;text-shadow:0 0 6px #fff}
+  html[dir=rtl] .diffRow button{font-family:Cairo,sans-serif;font-weight:800;font-size:14px}
   .btnRow .hsBtn{flex:1;min-width:0;padding:10px 6px;font-size:13px;letter-spacing:1px}
   #howBtn{border-color:#ff2fa0;color:#ff2fa0;text-shadow:0 0 8px #ff2fa0;box-shadow:0 0 10px #ff2fa088,inset 0 0 10px #ff2fa044}
   #tutOverlay{position:fixed;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));display:flex;justify-content:center;padding:0 24px;z-index:10}
@@ -176,6 +181,7 @@
   <p class="sub" data-i="sub"></p>
   <button class="big" id="playBtn" data-i="play"></button>
   <div class="picker"><button id="prevTrk" aria-label="Previous track">‹</button><div id="trkCard" aria-live="polite"><div class="trkAr" id="trkAr"></div><div class="trkEn" id="trkEn"></div></div><button id="nextTrk" aria-label="Next track">›</button></div>
+  <div class="diffRow" id="diffRow" role="radiogroup"><button data-d="0"></button><button data-d="1"></button><button data-d="2"></button></div>
   <div class="btnRow"><button class="hsBtn" id="howBtn" data-i="howTo"></button><button class="hsBtn" id="hsBtn" data-i="highscores"></button></div>
   <div class="menuFoot">
     <a id="badge" href="https://30products30days.com" target="_blank" rel="noopener"><img src="badge.svg" width="200" height="34" alt="Part of 30 Products 30 Days" style="display:block"></a>
@@ -312,7 +318,7 @@ const STR = {
     Doum:'Doum', Tek:'Tek', Ka:'Ka', glyph:{D:'D',T:'T',K:'K'},
     perfect:'PERFECT', great:'GREAT', good:'GOOD', miss:'MISS', levels:['Beginner','Easy','Normal','Hard'],
     levelUp:'LEVEL UP', easing:'EASING OFF', dancer:'A DANCER JOINS!', roll:'ROLL', rollBig:'ROLL!', rollMiss:'ROLL MISSED',
-    circle:'↻ CIRCLE THE DRUM', half:'HALF SWEEP', full:'FULL CIRCLE!', sweepMiss:'SWEEP MISSED', combo:'combo', streak:'STREAK', maqsum:'Maqsum', bpm:'BPM', howTo:'How to play', songDone:'SONG COMPLETE', gameOver:'GAME OVER', tapCont:'Tap to continue', newBest:'NEW BEST!', gotIt:'GOT IT', tutTitle:'HOW TO PLAY', stage:'Rhythm', unlocked:'New rhythm unlocked', next:'NEXT', replay:'Replay', needAcc:'Reach 70% accuracy to unlock the next rhythm', allDone:'Every rhythm unlocked!',
+    circle:'↻ CIRCLE THE DRUM', half:'HALF SWEEP', full:'FULL CIRCLE!', sweepMiss:'SWEEP MISSED', combo:'combo', streak:'STREAK', maqsum:'Maqsum', bpm:'BPM', howTo:'How to play', diffs:['Easy','Medium','Tabla Hero'], Difficulty:'Difficulty', songDone:'SONG COMPLETE', gameOver:'GAME OVER', tapCont:'Tap to continue', newBest:'NEW BEST!', gotIt:'GOT IT', tutTitle:'HOW TO PLAY', stage:'Rhythm', unlocked:'New rhythm unlocked', next:'NEXT', replay:'Replay', needAcc:'Reach 70% accuracy to unlock the next rhythm', allDone:'Every rhythm unlocked!',
     Score:'Score', Accuracy:'Accuracy', 'Max combo':'Max combo', 'Top level':'Top level', Best:'Best', Perfect:'Perfect', Great:'Great', Good:'Good', Miss:'Miss', 'Bonus moves':'Bonus moves', 'Bonus points':'Bonus points',
     tut:[['Doum','Tap the centre: deep bass'],['Tek','Tap the right rim: sharp and bright'],['Ka','Tap the left rim: softer click'],['Timing','Hit as each note touches the line'],['Maqsum','Doum Tek – Tek Doum – Tek –'],['Finger roll','Tap fast while the ROLL bar passes'],['Sweep','Trace a circle around the drum']] },
   ar:{ title:'بطل الطبلة - Tabla Hero', tTop:'طبلة', tSub:'بطل', tAlt:'TABLA HERO', sub:'انقر كا ودُم وتَك عندما تصل إلى الخط.', play:'ابدأ', again:'العب مجدداً', menu:'القائمة', loading:'جارٍ تحميل الموسيقى…',
@@ -322,7 +328,7 @@ const STR = {
     Doum:'دُم', Tek:'تَك', Ka:'كا', glyph:{D:'د',T:'ت',K:'ك'},
     perfect:'ممتاز', great:'رائع', good:'جيد', miss:'فاتتك', levels:['مبتدئ','سهل','عادي','صعب'],
     levelUp:'مستوى أعلى', easing:'تخفيف', dancer:'انضمت راقصة!', roll:'رولّ', rollBig:'رولّ!', rollMiss:'فاتك الرولّ',
-    circle:'↻ ارسم دائرة حول الطبلة', half:'نصف دائرة', full:'دائرة كاملة!', sweepMiss:'فاتتك الدائرة', combo:'سلسلة', streak:'سلسلة', maqsum:'مقسوم', bpm:'نبضة/د', howTo:'طريقة اللعب', songDone:'انتهت الأغنية', gameOver:'انتهت اللعبة', tapCont:'انقر للمتابعة', newBest:'رقم قياسي جديد!', gotIt:'فهمت', tutTitle:'طريقة اللعب', stage:'الإيقاع', unlocked:'إيقاع جديد مفتوح', next:'التالي', replay:'أعد', needAcc:'حقق دقة 70٪ لفتح الإيقاع التالي', allDone:'فتحت كل الإيقاعات!',
+    circle:'↻ ارسم دائرة حول الطبلة', half:'نصف دائرة', full:'دائرة كاملة!', sweepMiss:'فاتتك الدائرة', combo:'سلسلة', streak:'سلسلة', maqsum:'مقسوم', bpm:'نبضة/د', howTo:'طريقة اللعب', diffs:['سهل','متوسط','بطل الطبلة'], Difficulty:'الصعوبة', songDone:'انتهت الأغنية', gameOver:'انتهت اللعبة', tapCont:'انقر للمتابعة', newBest:'رقم قياسي جديد!', gotIt:'فهمت', tutTitle:'طريقة اللعب', stage:'الإيقاع', unlocked:'إيقاع جديد مفتوح', next:'التالي', replay:'أعد', needAcc:'حقق دقة 70٪ لفتح الإيقاع التالي', allDone:'فتحت كل الإيقاعات!',
     Score:'النتيجة', Accuracy:'الدقة', 'Max combo':'أطول سلسلة', 'Top level':'أعلى مستوى', Best:'الأفضل', Perfect:'ممتاز', Great:'رائع', Good:'جيد', Miss:'فائت', 'Bonus moves':'حركات إضافية', 'Bonus points':'نقاط إضافية',
     tut:[['دُم','انقر الوسط: صوت عميق'],['تَك','انقر الحافة اليمنى: صوت حاد'],['كا','انقر الحافة اليسرى: نقرة أخف'],['التوقيت','انقر عندما تلمس النغمة الخط'],['مقسوم','دُم تَك – تَك دُم – تَك –'],['رولّ الأصابع','انقر بسرعة أثناء مرور شريط الرولّ'],['الدائرة','ارسم دائرة حول الطبلة']] },
 };
@@ -336,6 +342,7 @@ function applyLang(){
   document.getElementById('nameIn').placeholder = tr('name');
   document.title = tr('title');
   updateStageLine();
+  if (typeof renderDiff === 'function') renderDiff();
 }
 const LANE_NAME = { get K(){ return tr('Ka'); }, get D(){ return tr('Doum'); }, get T(){ return tr('Tek'); } };
 const LANE_COLOR = {K:'#ff2fa0', D:'#ffcf4a', T:'#3ff3ff'};
@@ -506,7 +513,7 @@ function generateBars(g, t){
   const r = RHYTHMS[S.rhythm], s16 = g.beat/4, at = k => g.tm ? g.tm(k) : k*s16;
   while (g.nextBar < g.bars && g.nextBar*16*s16 - t < g.travel + g.beat*2){
     const b = g.nextBar++;
-    if ((b+g.phase)%4 === 0 && b > 0){
+    if ((b+g.phase)%4 === 0 && b > 0 && g.diff == null){
       const acc = g.demo ? 1 : recentAccuracy(g);
       const old = g.level;
       // ramp gently: stay at least two phrases on a level, step up only when playing well
@@ -642,12 +649,12 @@ async function startGame(demo){
     const when = start - off;
     if (when >= ctx.currentTime) src.start(when); else src.start(ctx.currentTime, ctx.currentTime - when);
   }
-  game = { start, tm, beat, notes:[], bars, nextBar:0, phase: withTrack ? TRACK.phase : 0, level:0, peak:0, total:0, levelMsg:null, bonus:[], bonusPts:0, bonusHits:0, runOut, src, demo, score:0, combo:0, maxCombo:0,
+  game = { start, tm, beat, notes:[], bars, nextBar:0, phase: withTrack ? TRACK.phase : 0, diff, level:DIFFS[diff].level, peak:DIFFS[diff].level, total:0, levelMsg:null, bonus:[], bonusPts:0, bonusHits:0, runOut, src, demo, score:0, combo:0, maxCombo:0,
            counts:{perfect:0,great:0,good:0,miss:0}, end: withTrack ? t0 + trackBuf.duration + 0.2 : start + bars*beat*4 + 1.2, bpm: Math.round(bpm), song: withTrack ? `${TRACK.title} · ${TRACK.titleEn}` : '', msg:null,
            travel: 1.5 / S.speed };
   show(null);
   game.session = null;
-  track('game_start', { music: withTrack ? 'track' : 'synth', rhythm: stage.id, stage: stageCur+1, language: LANG });
+  track('game_start', { difficulty: ['easy','medium','tabla_hero'][diff], music: withTrack ? 'track' : 'synth', rhythm: stage.id, stage: stageCur+1, language: LANG });
   if (SCORES_API) fetch(SCORES_API + '/session', { method:'POST' }).then(r => r.json()).then(j => { if (game) game.session = j.id; }).catch(() => {});
   document.getElementById('hud').classList.remove('hidden');
   document.getElementById('pauseBtn').classList.remove('hidden');
@@ -1108,11 +1115,15 @@ function drawLanes(L, t){
   g2.save(); g2.strokeStyle = '#fff'; g2.lineWidth = 2.5; g2.shadowColor = '#ff2fa0'; g2.shadowBlur = 18;
   g2.beginPath(); g2.moveTo(0,L.hitY); g2.lineTo(W,L.hitY); g2.stroke(); g2.shadowColor = '#fff'; g2.shadowBlur = 8; g2.stroke(); g2.restore();
 }
+// Fixed difficulty per run (mal, 2026-12-14): Easy / Medium / Tabla Hero. Each keeps one chart level,
+// target size and timing window for the whole song.
+const DIFFS = [ { level:1, zone:1.5, win:1.35 }, { level:2, zone:1.25, win:1.15 }, { level:3, zone:1, win:1 } ];
+let diff = (() => { try { const d = +localStorage.getItem('th_diff'); return d >= 0 && d <= 2 ? d : 0; } catch { return 0; } })();
 // Targets start big and shrink as the level rises (Beginner -> Hard); timing windows widen with them.
 const ZONE_K = [1.55, 1.32, 1.14, 1], WIN_K = [1.35, 1.2, 1.08, 1];
 let zoneK = ZONE_K[0];
-function targetZoneK(){ return game && !game.tutorial ? ZONE_K[game.level] : 1.2; }
-const winK = () => game && !game.tutorial ? WIN_K[game.level] : 1;
+function targetZoneK(){ return game && !game.tutorial ? (game.diff != null ? DIFFS[game.diff].zone : ZONE_K[game.level]) : 1.2; }
+const winK = () => game && !game.tutorial ? (game.diff != null ? DIFFS[game.diff].win : WIN_K[game.level]) : 1;
 function noteRadius(lane, L){ return Math.min(L.laneW*0.36, 44) * (lane==='D' ? 1 : 0.78); }
 function barSize(lane, L){ const w = Math.min(L.laneW*(lane==='D' ? 0.72 : 0.6)*zoneK, L.laneW*0.94, (lane==='D' ? 120 : 96)*zoneK); return [w, (lane==='D' ? 18 : 15)*(0.6 + 0.4*zoneK)]; }
 function drawNote(lane, x, y, r, alpha){
@@ -1383,7 +1394,7 @@ function frame(){
     drawJudgement(L); drawStreak(L); drawCountIn(L, t);
     document.getElementById('hudScore').textContent = game.demo ? 'DEMO' : game.score.toLocaleString();
     const mult = Math.min(4, 1 + Math.floor(game.combo/10));
-    document.getElementById('hudCombo').textContent = (game.demo ? '' : LEVELS[game.level]) + (game.combo > 1 ? ` · ×${mult}` : '');
+    document.getElementById('hudCombo').textContent = (game.demo ? '' : tr('diffs')[game.diff ?? 0]) + (game.combo > 1 ? ` · ×${mult}` : '');
     if (!game.paused && ctx.currentTime > game.end) finish();
   }
   requestAnimationFrame(frame);
@@ -1395,7 +1406,7 @@ function finish(){
   const total = g.notes.length;
   const acc = (g.counts.perfect + g.counts.great*0.7 + g.counts.good*0.4) / total * 100;
   const grade = acc >= 95 ? 'S' : acc >= 88 ? 'A' : acc >= 75 ? 'B' : acc >= 60 ? 'C' : 'D';
-  const key = `dh_best_${S.rhythm}`;
+  const key = `dh_best_${S.rhythm}_${g.diff}`;
   let best = 0; try { best = +localStorage.getItem(key) || 0; } catch {}
   const isBest = g.score > best;
   if (isBest) try { localStorage.setItem(key, g.score); } catch {}
@@ -1424,7 +1435,7 @@ function finish(){
   document.getElementById('resGrade').textContent = grade;
   document.getElementById('resStats').innerHTML = [
     ['Score', g.score.toLocaleString()], ['Accuracy', acc.toFixed(1)+'%'],
-    ['Max combo', g.maxCombo], ['Top level', LEVELS[g.peak]], ['Best', (isBest ? g.score : best).toLocaleString() + (isBest ? ' ★' : '')],
+    ['Max combo', g.maxCombo], ['Difficulty', tr('diffs')[g.diff]], ['Best', (isBest ? g.score : best).toLocaleString() + (isBest ? ' ★' : '')],
     ['Perfect', g.counts.perfect], ['Great', g.counts.great], ['Good', g.counts.good], ['Miss', g.counts.miss], ['Bonus moves', `${g.bonusHits} / ${g.bonus.filter(b => b.done).length}`], ['Bonus points', g.bonusPts.toLocaleString()],
   ].map(([k,v]) => `<div>${tr(k)}<b>${v}</b></div>`).join('');
   showGameOver(g, grade, passed, isBest);
@@ -1537,6 +1548,8 @@ function openTutorial(){
   startTutorial();
 }
 function closeTutorial(){ tutFull = false; document.getElementById('tutOverlay').classList.add('hidden'); show('menu'); }
+function renderDiff(){ document.querySelectorAll('#diffRow button').forEach(b => { const on = +b.dataset.d === diff; b.textContent = tr('diffs')[+b.dataset.d]; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); b.setAttribute('role','radio'); }); }
+document.querySelectorAll('#diffRow button').forEach(b => b.onclick = () => { diff = +b.dataset.d; try { localStorage.setItem('th_diff', diff); } catch {} renderDiff(); track('difficulty_select', { difficulty: ['easy','medium','tabla_hero'][diff] }); });
 document.getElementById('howBtn').onclick = openTutorial;
 document.getElementById('tutDone').onclick = () => { track('tutorial_done'); closeTutorial(); };
 document.getElementById('hsBack').onclick = () => show('menu');
