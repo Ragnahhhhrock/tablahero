@@ -4,7 +4,7 @@
 //   GET  /api/scores   -> top 20 [{ name, score, level, accuracy, created }]
 const MIN_RUN_MS = 40_000;        // a full song is ~50 s
 const MAX_RUN_MS = 15 * 60_000;
-const MAX_SCORE = 600_000;        // generous ceiling: perfect run at x4 plus every bonus
+const MAX_SCORE = 2_000_000;      // generous ceiling for ~2.5 minute runs at x4 plus every bonus
 const MAX_SESSIONS_PER_HOUR = 60;
 const BLOCKED = /(fuck|shit|cunt|nigg|fagg|rape|nazi|hitler)/i;
 
