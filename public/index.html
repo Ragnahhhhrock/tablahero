@@ -243,9 +243,10 @@ function applyLang(){
 const LANE_NAME = { get K(){ return tr('Ka'); }, get D(){ return tr('Doum'); }, get T(){ return tr('Tek'); } };
 const LANE_COLOR = {K:'#ff2fa0', D:'#ffcf4a', T:'#3ff3ff'};
 const BARS = 16;
-// Built-in music track: 100 BPM, first downbeat 0.159 s in. Track bar 0 is the count-in,
-// the chart covers track bars 1-20 (last bar is the closing Doum).
-const TRACK = { url:'track.mp3', bpm:100, firstBeat:0.159, bars:20, phase:1, loops:3 };  // body (track bars 1-19) plays `loops` times, then the closing bar
+// Built-in music track: "بطل الطبلة" (Suno, vocal). ~102.7 BPM with slight drift, so beats follow a
+// fitted tempo map: beat i (0 = first downbeat) is at polyval(beatFit, i) seconds. Track bar 0 is the count-in.
+const TRACK = { url:'track.mp3', bpm:102.65, beatFit:[-1.337163473e-08, -3.237489694e-06, 0.5865872071, 0.1708588673], bars:76, phase:1 };
+const trackBeat = i => TRACK.beatFit.reduce((a, c) => a*i + c, 0);
 let trackBuf = null, trackLoading = null;
 function loadTrack(){
   if (trackBuf) return Promise.resolve(trackBuf);
@@ -395,7 +396,7 @@ function recentAccuracy(g){
   return j.reduce((a,n) => a + ({perfect:1,great:0.85,good:0.6,miss:0}[n.judged]), 0) / j.length;
 }
 function generateBars(g, t){
-  const r = RHYTHMS[S.rhythm], s16 = g.beat/4;
+  const r = RHYTHMS[S.rhythm], s16 = g.beat/4, at = k => g.tm ? g.tm(k) : k*s16;
   while (g.nextBar < g.bars && g.nextBar*16*s16 - t < g.travel + g.beat*2){
     const b = g.nextBar++;
     if ((b+g.phase)%4 === 0 && b > 0){
@@ -404,7 +405,7 @@ function generateBars(g, t){
       if (acc !== null && acc >= 0.8) g.level = Math.min(3, g.level+1);
       else if (acc !== null && acc < 0.45) g.level = Math.max(0, g.level-1);
       g.peak = Math.max(g.peak, g.level);
-      if (g.level !== old){ g.levelMsg = { up: g.level > old, at: b*16*s16 }; if (!g.tutorial) track(g.level > old ? 'level_up' : 'level_down', { level: g.level, level_name: STR.en.levels[g.level] }); }
+      if (g.level !== old){ g.levelMsg = { up: g.level > old, at: at(b*16) }; if (!g.tutorial) track(g.level > old ? 'level_up' : 'level_down', { level: g.level, level_name: STR.en.levels[g.level] }); }
     }
     const pat = barPattern(r, g.level, b, g.phase, g.bars);
     // Bonus moves: a sweep (circle the drum) on the back half of each phrase's 3rd bar,
@@ -412,16 +413,16 @@ function generateBars(g, t){
     const pos = (b+g.phase)%4, phrase = Math.floor((b+g.phase)/4);
     let freeFrom = 16;
     if (b < g.bars-1 && pos === 2 && phrase >= 1){
-      g.bonus.push({ type:'sweep', t:(b*16+8)*s16, dur:8*s16, best:0, done:false });
+      g.bonus.push({ type:'sweep', t:at(b*16+8), dur:at(b*16+16) - at(b*16+8), best:0, done:false });
       freeFrom = 8;
     }
     if (b < g.bars-1 && pos === 3 && g.level >= 1){
-      g.bonus.push({ type:'roll', lane: phrase%2 ? 'T' : 'K', t:(b*16+12)*s16, dur:4*s16, taps:0, done:false });
+      g.bonus.push({ type:'roll', lane: phrase%2 ? 'T' : 'K', t:at(b*16+12), dur:at(b*16+16) - at(b*16+12), taps:0, done:false });
       freeFrom = 12;
     }
     for (let i = 0; i < freeFrom; i++){
       if (pat[i] === '.') continue;
-      const n = { lane:pat[i], t:(b*16+i)*s16, judged:null };
+      const n = { lane:pat[i], t:at(b*16+i), judged:null };
       g.notes.push(n);
       if (g.demo) stroke(n.lane, g.start + n.t, g.runOut, 0.9);
     }
@@ -504,22 +505,16 @@ async function startGame(demo){
   if (ctx.state !== 'running') { try { await Promise.race([ctx.resume(), new Promise(r => setTimeout(r, 1500))]); } catch {} }
   const withTrack = S.back === 'track' && trackBuf;
   const bpm = withTrack ? TRACK.bpm : S.bpm, beat = 60/bpm;
-  const bars = withTrack ? (TRACK.bars-1)*TRACK.loops + 1 : Math.max(BARS, 4*Math.ceil(150/(beat*16)));  // ~2.5 minute runs
+  const bars = withTrack ? TRACK.bars - TRACK.phase : Math.max(BARS, 4*Math.ceil(150/(beat*16)));  // ~2.5 minute runs
   const runOut = ctx.createGain(); runOut.connect(master);
   const t0 = ctx.currentTime + 0.25;
-  let src = null, start;
+  let src = null, start, tm = null;
   if (withTrack){
-    // play the track body several times, cutting on downbeats, then let the ending ring out
-    const bar = beat*4, fb = TRACK.firstBeat, body = (TRACK.bars-1)*bar;
-    src = [];
-    for (let k = 0; k < TRACK.loops; k++){
-      const s = ctx.createBufferSource(); s.buffer = trackBuf; s.connect(runOut);
-      const at = k ? t0 + fb + bar + k*body : t0, off = k ? fb + bar : 0;
-      if (k < TRACK.loops - 1) s.start(at, off, (k ? 0 : fb + bar) + body); else s.start(at, off);
-      src.push(s);
-    }
-    start = t0 + TRACK.firstBeat + beat*4;  // track's first bar is the count-in
-    for (let i = 0; i < 4; i++) tone(t0+TRACK.firstBeat+i*beat, runOut, 'square', i?1200:1600, null, 0.05, 0.03);
+    src = ctx.createBufferSource(); src.buffer = trackBuf; src.connect(runOut); src.start(t0);
+    const b0 = 4*TRACK.phase;
+    start = t0 + trackBeat(b0);  // track's first bar is the count-in
+    tm = k => trackBeat(b0 + k/4) - trackBeat(b0);
+    for (let i = 0; i < 4; i++) tone(t0+trackBeat(i), runOut, 'square', i?1200:1600, null, 0.05, 0.03);
   } else {
     start = t0 + beat*4; // one-bar count-in
     for (let i = 0; i < 4; i++) tone(t0+i*beat, runOut, 'square', i?1200:1600, null, 0.12, 0.04);
@@ -532,8 +527,8 @@ async function startGame(demo){
     const when = start - off;
     if (when >= ctx.currentTime) src.start(when); else src.start(ctx.currentTime, ctx.currentTime - when);
   }
-  game = { start, beat, notes:[], bars, nextBar:0, phase: withTrack ? TRACK.phase : 0, level:0, peak:0, total:0, levelMsg:null, bonus:[], bonusPts:0, bonusHits:0, runOut, src, demo, score:0, combo:0, maxCombo:0,
-           counts:{perfect:0,great:0,good:0,miss:0}, end: start + bars*beat*4 + 1.2, bpm, msg:null,
+  game = { start, tm, beat, notes:[], bars, nextBar:0, phase: withTrack ? TRACK.phase : 0, level:0, peak:0, total:0, levelMsg:null, bonus:[], bonusPts:0, bonusHits:0, runOut, src, demo, score:0, combo:0, maxCombo:0,
+           counts:{perfect:0,great:0,good:0,miss:0}, end: withTrack ? t0 + trackBuf.duration + 0.2 : start + bars*beat*4 + 1.2, bpm: Math.round(bpm), msg:null,
            travel: 1.5 / S.speed };
   show(null);
   game.session = null;
