@@ -8,6 +8,8 @@
 <meta name="theme-color" content="#120c24">
 <title>Tabla Hero</title>
 <meta name="claude:search" content="A mobile rhythm game for the tabla (darbuka), the Arabic goblet drum. Notes for Doum, Tek and Ka strokes fall down three lanes and you tap drum-head pads as they reach the line, scored for timing. Plays the Maqsum rhythm over an Arabic instrumental track, starting easy and getting harder as you improve, on a dark indigo screen with gold geometric stars. Belly dancer silhouettes sway to the beat, more dancers join as your combo grows, and animated hands on a 3D drum show where to strike. Bonus finger rolls and circular sweeps earn extra points. Includes an animated tutorial, pause menu, high score table and an Arabic language option.">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QN3MTLGZY5"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-QN3MTLGZY5');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -121,6 +123,7 @@ const LANES = ['K','D','T'];               // screen order: left, centre, right
 // ---------- Config ----------
 const SCORES_API = /(^|\.)tablahero\.com$/.test(location.hostname) ? '/api' : '';   // same-origin worker on tablahero.com; local table elsewhere
 const QAHWA_URL = 'https://buy.stripe.com/cNi28j0LL2pL6p2gTaaAw0i';    // Stripe $5 payment link
+const track = (name, params) => { try { window.gtag && window.gtag('event', name, params || {}); } catch {} };
 // ---------- Language ----------
 const STR = {
   en:{ title:'Tabla Hero', sub:'Tap Ka, Doum and Tek as they hit the line.', play:'PLAY', again:'PLAY AGAIN', menu:'Menu', loading:'Loading music…',
@@ -281,7 +284,7 @@ function generateBars(g, t){
       if (acc !== null && acc >= 0.8) g.level = Math.min(3, g.level+1);
       else if (acc !== null && acc < 0.45) g.level = Math.max(0, g.level-1);
       g.peak = Math.max(g.peak, g.level);
-      if (g.level !== old) g.levelMsg = { up: g.level > old, at: b*16*s16 };
+      if (g.level !== old){ g.levelMsg = { up: g.level > old, at: b*16*s16 }; if (!g.tutorial) track(g.level > old ? 'level_up' : 'level_down', { level: g.level, level_name: STR.en.levels[g.level] }); }
     }
     const pat = barPattern(r, g.level, b, g.phase, g.bars);
     // Bonus moves: a sweep (circle the drum) on the back half of each phrase's 3rd bar,
@@ -402,6 +405,7 @@ async function startGame(demo){
            travel: 1.5 / S.speed };
   show(null);
   game.session = null;
+  track('game_start', { music: withTrack ? 'track' : 'synth', language: LANG });
   if (SCORES_API) fetch(SCORES_API + '/session', { method:'POST' }).then(r => r.json()).then(j => { if (game) game.session = j.id; }).catch(() => {});
   document.getElementById('hud').classList.remove('hidden');
   document.getElementById('pauseBtn').classList.remove('hidden');
@@ -431,6 +435,7 @@ function settleBonus(t){
   for (const b of game.bonus){
     if (b.done || t < b.t + b.dur + 0.15) continue;
     b.done = true;
+    if (!game.tutorial) track('bonus_move', { type: b.type, success: b.type === 'roll' ? b.taps >= 3 : (b.awarded || b.best >= Math.PI*0.85), taps: b.taps || 0, full_circle: !!b.awarded });
     if (b.type === 'roll'){
       if (b.taps >= 5){ game.bonusHits++; bonusMsg(tr('rollBig') + ' +' + award(500)); }
       else if (b.taps >= 3){ game.bonusHits++; bonusMsg(tr('roll') + ' +' + award(200)); }
@@ -899,6 +904,8 @@ function finish(){
   const isBest = g.score > best;
   if (isBest) try { localStorage.setItem(key, g.score); } catch {}
   document.getElementById('resTitle').textContent = `${tr('maqsum')} · ${g.bpm} ${tr('bpm')}`;
+  track('game_end', { score:g.score, accuracy:+acc.toFixed(1), grade, top_level:g.peak, max_combo:g.maxCombo, bonus_hits:g.bonusHits, new_best:isBest });
+  if (isBest) track('new_personal_best', { score:g.score });
   lastRun = { score:g.score, acc:+acc.toFixed(1), level:g.peak, combo:g.maxCombo, session:g.session, saved:false };
   document.getElementById('saveCard').classList.toggle('hidden', g.score <= 0);
   document.getElementById('saveBtn').textContent = tr('save'); document.getElementById('saveBtn').disabled = false;
@@ -946,6 +953,7 @@ document.getElementById('saveBtn').onclick = async () => {
     try { await fetch(SCORES_API + '/scores', { method:'POST', headers:{'content-type':'application/json'},
       body: JSON.stringify({ session:lastRun.session, name, score:lastRun.score, accuracy:lastRun.acc, level:lastRun.level, combo:lastRun.combo }) }); } catch {}
   }
+  track('high_score_submitted', { score:lastRun.score, top_level:lastRun.level, online: !!(SCORES_API && lastRun.session) });
   const b = document.getElementById('saveBtn'); b.textContent = tr('saved'); b.disabled = true;
   renderScores('resTable', 'resNote', entry);
 };
@@ -958,29 +966,30 @@ function show(id){
 }
 function pauseGame(){
   if (!game || game.tutorial || game.paused) return;
-  game.paused = true; ctx.suspend();
+  game.paused = true; ctx.suspend(); track('game_pause');
   document.getElementById('pauseBtn').classList.add('hidden');
   SCREENS.forEach(s => document.getElementById(s).classList.toggle('hidden', s !== 'pause'));
 }
 function resumeGame(){
   if (!game || !game.paused) return;
-  game.paused = false; ctx.resume();
+  game.paused = false; ctx.resume(); track('game_resume');
   document.getElementById('pauseBtn').classList.remove('hidden');
   document.getElementById('pause').classList.add('hidden');
 }
-function quitToMenu(){ stopGame(); game = null; if (ctx) ctx.resume(); show('menu'); }
+function quitToMenu(){ track('game_quit'); stopGame(); game = null; if (ctx) ctx.resume(); show('menu'); }
 document.getElementById('playBtn').onclick = () => startGame(false);
-document.getElementById('againBtn').onclick = () => startGame(false);
+document.getElementById('againBtn').onclick = () => { track('play_again'); startGame(false); };
 document.getElementById('resMenuBtn').onclick = () => show('menu');
 document.getElementById('pauseBtn').onclick = pauseGame;
 document.getElementById('resumeBtn').onclick = resumeGame;
-document.getElementById('restartBtn').onclick = async () => { stopGame(); game = null; await ctx.resume(); startGame(false); };
+document.getElementById('restartBtn').onclick = async () => { track('game_restart'); stopGame(); game = null; await ctx.resume(); startGame(false); };
 document.getElementById('quitBtn').onclick = quitToMenu;
-document.getElementById('hsBtn').onclick = () => { SCREENS.forEach(s => document.getElementById(s).classList.toggle('hidden', s !== 'scores')); renderScores('hsTable', 'hsNote'); };
+document.getElementById('hsBtn').onclick = () => { track('view_high_scores'); SCREENS.forEach(s => document.getElementById(s).classList.toggle('hidden', s !== 'scores')); renderScores('hsTable', 'hsNote'); };
 document.getElementById('hsBack').onclick = () => show('menu');
-document.getElementById('langBtn').onclick = () => { LANG = LANG === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('dh_lang', LANG); } catch {} applyLang(); };
+document.getElementById('langBtn').onclick = () => { LANG = LANG === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('dh_lang', LANG); } catch {} applyLang(); track('language_change', { language: LANG }); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(); });
-if (QAHWA_URL){ const q = document.getElementById('qahwa'); q.href = QAHWA_URL; q.classList.remove('hidden'); }
+if (QAHWA_URL){ const q = document.getElementById('qahwa'); q.href = QAHWA_URL; q.classList.remove('hidden'); q.addEventListener('click', () => track('qahwa_click', { value:5, currency:'USD' })); }
+document.getElementById('badge').addEventListener('click', () => track('badge_click'));
 applyLang();
 show('menu');
 
