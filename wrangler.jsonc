@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tablahero",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "darbukahero-scores", "database_id": "4220c40c-0d64-4ec9-98b2-1d6e18bf6197" }
+  ],
+  "routes": [
+    { "pattern": "tablahero.com", "custom_domain": true },
+    { "pattern": "www.tablahero.com", "custom_domain": true }
+  ]
+}
