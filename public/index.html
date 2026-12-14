@@ -95,6 +95,10 @@
   #hudScore{text-shadow:0 0 10px #ff2fa0}
   #hudCombo{color:#3ff3ff;text-shadow:0 0 8px #3ff3ff}
   #pauseBtn{border-color:#3ff3ff;color:#3ff3ff;box-shadow:0 0 10px #3ff3ff88;background:rgba(10,6,20,.6)}
+  .hsBtn{font-family:Audiowide,"Trebuchet MS",sans-serif;font-size:15px;letter-spacing:2px;color:#3ff3ff;background:rgba(10,6,20,.8);border:2px solid #3ff3ff;border-radius:8px;
+    padding:10px 26px;min-height:44px;min-width:200px;box-shadow:0 0 10px #3ff3ff88,inset 0 0 10px #3ff3ff44;text-shadow:0 0 8px #3ff3ff}
+  .hsBtn:active{filter:brightness(1.3)}
+  html[dir=rtl] .hsBtn{font-family:Cairo,sans-serif;font-weight:800;letter-spacing:0}
   .nameRow button{background:transparent;border:2px solid #ffcf4a;color:#ffcf4a;box-shadow:0 0 10px #ffcf4a66}
 </style>
 </head>
@@ -109,7 +113,7 @@
   <div class="neonTitle"><span class="tri a"></span><span class="tri b"></span><div class="ar" data-i="tAlt"></div><h1 class="chrome" data-i="tTop"></h1><h2 class="hero" data-i="tSub"></h2></div>
   <p class="sub" data-i="sub"></p>
   <button class="big" id="playBtn" data-i="play"></button>
-  <button class="linkBtn" id="hsBtn" data-i="highscores"></button>
+  <button class="hsBtn" id="hsBtn" data-i="highscores"></button>
   <div class="menuFoot">
     <a id="badge" href="https://30products30days.com" target="_blank" rel="noopener"><img src="badge.svg" width="200" height="34" alt="Part of 30 Products 30 Days" style="display:block"></a>
     <a class="pill qahwa hidden" id="qahwa" target="_blank" rel="noopener">☕ <span data-i="qahwa"></span></a>
@@ -215,19 +219,44 @@ const S = { rhythm:'maqsum', bpm:100, speed:1, calib:0, back:'track', offset:0 }
 
 // ---------- Audio ----------
 let ctx, master, noiseBuf, userBuf = null;
-function initAudio(){
-  if (ctx) { if (ctx.state !== 'running') ctx.resume(); return; }
-  ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint:'interactive' });
-  const comp = ctx.createDynamicsCompressor();
-  comp.threshold.value = -12; comp.ratio.value = 4;
-  master = ctx.createGain(); master.gain.value = 0.9;
-  master.connect(comp).connect(ctx.destination);
-  noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
-  const d = noiseBuf.getChannelData(0);
-  for (let i = 0; i < d.length; i++) d[i] = Math.random()*2-1;
-  // iOS unlock
-  const b = ctx.createBufferSource(); b.buffer = ctx.createBuffer(1,1,22050); b.connect(ctx.destination); b.start();
+// iOS: Web Audio is silenced by the ring/silent switch unless the page's audio session is "playback".
+// navigator.audioSession does that on iOS 17+; a looping silent <audio> element does it on older iOS.
+let silentEl = null;
+function silentWavUrl(){
+  const n = 4410, b = new ArrayBuffer(44 + n*2), v = new DataView(b), w = (o, str) => [...str].forEach((c,i) => v.setUint8(o+i, c.charCodeAt(0)));
+  w(0,'RIFF'); v.setUint32(4, 36 + n*2, true); w(8,'WAVE'); w(12,'fmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24,44100,true); v.setUint32(28,88200,true); v.setUint16(32,2,true); v.setUint16(34,16,true); w(36,'data'); v.setUint32(40, n*2, true);
+  return URL.createObjectURL(new Blob([b], { type:'audio/wav' }));
 }
+function unlockAudio(){
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
+  if (!silentEl){
+    silentEl = document.createElement('audio');
+    silentEl.setAttribute('playsinline', ''); silentEl.setAttribute('x-webkit-airplay', 'deny');
+    silentEl.loop = true; silentEl.preload = 'auto'; silentEl.src = silentWavUrl();
+  }
+  if (silentEl.paused) silentEl.play().catch(() => {});
+  if (ctx){
+    if (ctx.state !== 'running') ctx.resume().catch(() => {});
+    const b = ctx.createBufferSource(); b.buffer = ctx.createBuffer(1,1,22050); b.connect(ctx.destination); b.start();
+  }
+}
+function initAudio(){
+  if (!ctx){
+    ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint:'interactive' });
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -12; comp.ratio.value = 4;
+    master = ctx.createGain(); master.gain.value = 0.9;
+    master.connect(comp).connect(ctx.destination);
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random()*2-1;
+  }
+  unlockAudio();
+}
+// re-unlock on any later tap (iOS can suspend or "interrupt" the context, e.g. after a call or app switch)
+['touchend','click','keydown'].forEach(ev => document.addEventListener(ev, () => { if (ctx && ctx.state !== 'running') unlockAudio(); }, { capture:true, passive:true }));
+document.addEventListener('visibilitychange', () => { if (!document.hidden && ctx && game && !game.paused && !game.tutorial) ctx.resume().catch(() => {}); });
 function env(g, t, peak, decay){ g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(peak,t+0.003); g.gain.exponentialRampToValueAtTime(0.0001,t+decay); }
 function noise(t, dest, type, freq, q, peak, decay){
   const s = ctx.createBufferSource(); s.buffer = noiseBuf;
@@ -385,15 +414,17 @@ function drawTutorial(L, t){
   if (!game || !game.tutorial) return;
   const i = Math.max(0, Math.min(TUT_BARS-1, Math.floor((t + 1.0)/TUT_BAR)));
   const [head, body] = tr('tut')[i];
-  const y = L.hitY*0.74;
-  g2.save(); g2.textAlign = 'center'; g2.textBaseline = 'middle';
-  g2.fillStyle = 'rgba(10,6,20,.75)'; g2.strokeStyle = 'rgba(63,243,255,.6)'; g2.lineWidth = 1.5;
+  // compact card that sits below the menu buttons and never covers them
+  const hs = document.getElementById('hsBtn').getBoundingClientRect();
+  const ch = 70, top = Math.max(hs.bottom + 10, Math.min(L.hitY*0.74 - ch/2, L.hitY - ch - 8));
   const w = Math.min(W - 24, 360);
-  g2.beginPath(); g2.roundRect ? g2.roundRect(W/2 - w/2, y - 44, w, 88, 18) : g2.rect(W/2 - w/2, y - 44, w, 88); g2.fill(); g2.stroke();
-  g2.fillStyle = '#ffcf4a'; g2.shadowColor = '#ffcf4a'; g2.shadowBlur = 12; g2.font = `900 30px ${FONT()}`; g2.fillText(head, W/2, y - 14); g2.shadowBlur = 0;
-  g2.fillStyle = '#f6ead2'; g2.font = `700 16px ${FONT()}`; g2.fillText(body, W/2, y + 20);
+  g2.save(); g2.textAlign = 'center'; g2.textBaseline = 'middle';
+  g2.fillStyle = 'rgba(10,6,20,.8)'; g2.strokeStyle = 'rgba(63,243,255,.6)'; g2.lineWidth = 1.5;
+  g2.beginPath(); g2.roundRect ? g2.roundRect(W/2 - w/2, top, w, ch, 14) : g2.rect(W/2 - w/2, top, w, ch); g2.fill(); g2.stroke();
+  g2.fillStyle = '#ffcf4a'; g2.shadowColor = '#ffcf4a'; g2.shadowBlur = 10; g2.font = `900 22px ${FONT()}`; g2.fillText(head, W/2, top + 17); g2.shadowBlur = 0;
+  g2.fillStyle = '#f6ead2'; g2.font = `700 ${W < 360 ? 13 : 15}px ${FONT()}`; g2.fillText(body, W/2, top + 40, w - 16);
   // step dots
-  for (let k = 0; k < TUT_BARS; k++){ g2.fillStyle = k === i ? '#ff2fa0' : 'rgba(255,255,255,.3)'; g2.beginPath(); g2.arc(W/2 + (k - (TUT_BARS-1)/2)*14, y + 56, 4, 0, Math.PI*2); g2.fill(); }
+  for (let k = 0; k < TUT_BARS; k++){ g2.fillStyle = k === i ? '#ff2fa0' : 'rgba(255,255,255,.3)'; g2.beginPath(); g2.arc(W/2 + (k - (TUT_BARS-1)/2)*12, top + 60, 3, 0, Math.PI*2); g2.fill(); }
   g2.restore();
   // simulate the bonus moves
   for (const b of game.bonus){
@@ -414,6 +445,7 @@ async function startGame(demo){
     try { await loadTrack(); } catch { S.back = 'synth'; }
     btns.forEach((b,i) => { b.textContent = labels[i]; b.disabled = false; });
   }
+  if (ctx.state !== 'running') { try { await Promise.race([ctx.resume(), new Promise(r => setTimeout(r, 1500))]); } catch {} }
   const withTrack = S.back === 'track' && trackBuf;
   const bpm = withTrack ? TRACK.bpm : S.bpm, beat = 60/bpm;
   const bars = withTrack ? TRACK.bars : BARS;
@@ -803,7 +835,7 @@ function zone(D, lane){
   return [D.cx + (lane === 'T' ? 0.8 : -0.8)*D.rx, D.cy - 0.05*D.ry];
 }
 function drawHand(x, y, lift, side, t, flutter){
-  const s = Math.min(W, 520)/390 * 0.85 * (1 + lift*0.22);
+  const s = Math.min(W, 520)/390 * 0.85 * Math.min(1, H/780) * (1 + lift*0.22);
   // shadow on the skin
   g2.save(); g2.globalAlpha = 0.35*(1 - lift*0.6); g2.fillStyle = '#000';
   g2.beginPath(); g2.ellipse(x, y + 6*s, 26*s*(1+lift*0.3), 12*s, 0, 0, Math.PI*2); g2.fill(); g2.restore();
