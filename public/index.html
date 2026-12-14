@@ -6,8 +6,24 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0a0614">
-<title>Tabla Hero</title>
-<meta name="claude:search" content="A mobile rhythm game for the tabla (darbuka), the Arabic goblet drum. Notes for Doum, Tek and Ka strokes fall down three lanes and you tap drum-head pads as they reach the line, scored for timing. Plays the Maqsum rhythm over an Arabic instrumental track, starting easy and getting harder as you improve, on a dark indigo screen with gold geometric stars. Belly dancer silhouettes sway to the beat, more dancers join as your combo grows, and animated hands on a 3D drum show where to strike. Bonus finger rolls and circular sweeps earn extra points. Includes an animated tutorial, pause menu, high score table and an Arabic language option.">
+<title>Tabla Hero · The Arabic drum rhythm game</title>
+<meta name="description" content="Tabla Hero is a free Arabic drum rhythm game for your phone. Tap Doum, Tek and Ka in time with Maqsum, Baladi, Saidi and more traditional rhythms.">
+<link rel="canonical" href="https://tablahero.com/">
+<link rel="alternate" hreflang="en" href="https://tablahero.com/"><link rel="alternate" hreflang="ar" href="https://tablahero.com/"><link rel="alternate" hreflang="x-default" href="https://tablahero.com/">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Tabla Hero"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Tabla Hero"><meta property="og:locale" content="en_AU"><meta property="og:locale:alternate" content="ar_AR">
+<meta property="og:title" content="Tabla Hero · The Arabic drum rhythm game"><meta property="og:description" content="Tabla Hero is a free Arabic drum rhythm game for your phone. Tap Doum, Tek and Ka in time with Maqsum, Baladi, Saidi and more traditional rhythms.">
+<meta property="og:url" content="https://tablahero.com/"><meta property="og:image" content="https://tablahero.com/og-image.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Tabla Hero: neon chrome title over a synthwave sun and grid">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Tabla Hero · The Arabic drum rhythm game"><meta name="twitter:description" content="Tabla Hero is a free Arabic drum rhythm game for your phone. Tap Doum, Tek and Ka in time with Maqsum, Baladi, Saidi and more traditional rhythms.">
+<meta name="twitter:image" content="https://tablahero.com/og-image.png"><meta name="twitter:image:alt" content="Tabla Hero: neon chrome title over a synthwave sun and grid">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[
+{"@type":"WebSite","@id":"https://tablahero.com/#site","name":"Tabla Hero","alternateName":"بطل الطبلة","url":"https://tablahero.com/","inLanguage":["en","ar"]},
+{"@type":["VideoGame","SoftwareApplication"],"name":"Tabla Hero","url":"https://tablahero.com/","image":"https://tablahero.com/og-image.png","description":"Tabla Hero is a free Arabic drum rhythm game for your phone. Tap Doum, Tek and Ka in time with Maqsum, Baladi, Saidi and more traditional rhythms.","applicationCategory":"GameApplication","genre":["Rhythm game","Music"],"gamePlatform":"Web browser","operatingSystem":"Any","playMode":"SinglePlayer","inLanguage":["en","ar"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@id":"https://tablahero.com/#site"}}
+]}</script>
+<meta name="claude:search" content="A free mobile rhythm game for the tabla (darbuka), the Arabic goblet drum, in a neon synthwave souk style: striped retro sun, minaret skyline, neon grid floor and chrome title. Notes for Doum, Tek and Ka fall down three lanes onto a 3D drum with guide hands. Seven traditional rhythms (Maqsum, Baladi, Saidi, Wahda, Malfuf, Ayoub, Fallahi) unlock one by one, difficulty adapts as you play, and bonus finger rolls and circular sweeps earn extra points. Belly dancer silhouettes join as your combo grows. English and Arabic, worldwide high score table.">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-QN3MTLGZY5"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-QN3MTLGZY5');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -77,7 +93,7 @@
   @keyframes bob{to{translate:0 -6px}}
   /* ===== Neon Souk ===== */
   .screen{background:radial-gradient(ellipse at 50% 110%,rgba(255,47,160,.25),transparent 60%),rgba(10,6,20,.92)}
-  #menu{background:linear-gradient(180deg,rgba(10,6,20,.95) 0%,rgba(10,6,20,.7) 32%,rgba(10,6,20,0) 48%)}
+  #menu{background:linear-gradient(180deg,rgba(10,6,20,.7) 0%,rgba(10,6,20,.25) 26%,rgba(10,6,20,0) 36%)}
   .neonTitle{text-align:center;margin-top:26px}
   .neonTitle h1{font-size:clamp(44px,13vw,60px);margin:0;font-style:italic;letter-spacing:2px;color:#fff;text-shadow:0 0 8px #ff2fa0,0 0 22px #ff2fa0,0 0 40px #ff2fa0;line-height:1}
   .neonTitle h2{margin:6px 0 0;font-size:16px;letter-spacing:10px;padding-inline-start:10px;color:#3ff3ff;text-shadow:0 0 10px #3ff3ff}
@@ -633,9 +649,62 @@ function star(x, y, r, rot){
   g2.closePath();
 }
 const LANTERNS = [[0.12,0.10,0.9,'#ffcf4a'],[0.3,0.05,0.7,'#ff2fa0'],[0.52,0.13,1,'#ffcf4a'],[0.7,0.06,0.75,'#3ff3ff'],[0.88,0.11,0.95,'#ff2fa0'],[0.42,0.03,0.55,'#3ff3ff']];
-const SKYLINE = [[0,70],[8,70],[8,40],[10,30],[12,40],[12,70],[22,70],[22,50],[26,50],[26,66],[34,66],[34,25],[37,10],[40,25],[40,60],[48,60],[48,42],[53,28],[58,42],[58,60],[66,60],[66,20],[68,5],[70,20],[70,70],[80,70],[80,48],[86,48],[86,66],[92,66],[92,35],[94,26],[96,35],[96,70],[100,70]];
 const SUN_GAPS = [[.34,.37],[.44,.48],[.54,.59],[.64,.70],[.76,.83],[.88,.96]];
 const STARS = Array.from({length:60}, (_, i) => [((i*7919) % 1000)/1000, ((i*104729) % 1000)/1000, i%7 === 0 ? '#3ff3ff' : i%11 === 0 ? '#ff2fa0' : '#fff']);
+// Mosque skyline: minarets with balconies, onion tops and crescents, domes and an arcaded wall.
+function minaretPath(P, x, base, h, w){
+  const sh = base - h*0.86;                       // top of the shaft
+  P.rect(x - w/2, sh + h*0.2, w, base - sh - h*0.2);          // lower shaft
+  P.rect(x - w*0.36, sh, w*0.72, h*0.22);                       // upper shaft
+  for (const [f, k] of [[0.56, 0.95], [0.80, 0.7]]){            // balconies with corbels
+    const by = base - h*f, bw = w*(1.1 + k*0.7);
+    P.rect(x - bw/2, by - w*0.28, bw, w*0.28);
+    P.moveTo(x - bw/2, by); P.lineTo(x + bw/2, by); P.lineTo(x + w*0.5, by + w*0.45); P.lineTo(x - w*0.5, by + w*0.45); P.closePath();
+  }
+  const ow = w*0.62, oy = sh;                                   // onion top
+  P.moveTo(x - ow, oy); P.bezierCurveTo(x - ow*1.5, oy - h*0.05, x - ow*0.3, oy - h*0.09, x, oy - h*0.13);
+  P.bezierCurveTo(x + ow*0.3, oy - h*0.09, x + ow*1.5, oy - h*0.05, x + ow, oy); P.closePath();
+  P.rect(x - 0.6, oy - h*0.16, 1.2, h*0.04);                    // finial
+}
+function domePath(P, x, base, dw, dh){
+  P.rect(x - dw*0.5, base - dh*0.38, dw, dh*0.38);              // drum
+  const y = base - dh*0.38;
+  P.moveTo(x - dw*0.5, y); P.bezierCurveTo(x - dw*0.62, y - dh*0.45, x - dw*0.2, y - dh*0.55, x, y - dh*0.68);
+  P.bezierCurveTo(x + dw*0.2, y - dh*0.55, x + dw*0.62, y - dh*0.45, x + dw*0.5, y); P.closePath();
+  P.rect(x - 0.6, y - dh*0.78, 1.2, dh*0.1);
+}
+function drawMosqueSkyline(hY, t){
+  const Hm = Math.min(hY*0.62, 240), w = Math.max(6, Math.min(W*0.024, 13));
+  const back = new Path2D(), front = new Path2D(), crescents = [];
+  // far layer: slim minarets flanking the sun
+  for (const [fx, fh] of [[0.36, 0.62], [0.64, 0.62]]){ minaretPath(back, fx*W, hY, Hm*fh, w*0.7); crescents.push([fx*W, hY - Hm*fh*0.99, w*0.7, 0.7]); }
+  domePath(back, W*0.5, hY, W*0.24, Hm*0.5);
+  // near layer
+  front.rect(0, hY - Hm*0.12, W, Hm*0.12);                       // arcaded wall
+  for (const [fx, fh] of [[0.07, 0.98], [0.23, 0.74], [0.77, 0.78], [0.93, 0.95]]){ minaretPath(front, fx*W, hY, Hm*fh, w); crescents.push([fx*W, hY - Hm*fh*0.99, w, 1]); }
+  domePath(front, W*0.145, hY, W*0.13, Hm*0.34); domePath(front, W*0.855, hY, W*0.13, Hm*0.34);
+  g2.save();
+  g2.fillStyle = '#2a0c3e'; g2.fill(back);
+  g2.shadowColor = '#ff2fa0'; g2.shadowBlur = 10; g2.strokeStyle = 'rgba(255,47,160,.55)'; g2.lineWidth = 1; g2.stroke(back);
+  g2.shadowBlur = 0; g2.fillStyle = '#12061f'; g2.fill(front);
+  g2.shadowColor = '#3ff3ff'; g2.shadowBlur = 8; g2.strokeStyle = 'rgba(63,243,255,.5)'; g2.stroke(front);
+  // crescents on every finial
+  g2.shadowColor = '#ffcf4a'; g2.shadowBlur = 8; g2.fillStyle = '#ffcf4a';
+  for (const [cx, cy, cw, a] of crescents){
+    const r = cw*0.42; g2.globalAlpha = a;
+    g2.beginPath(); g2.arc(cx, cy - r*0.4, r, 0, Math.PI*2); g2.arc(cx + r*0.45, cy - r*0.6, r*0.82, 0, Math.PI*2, true); g2.fill('evenodd');
+  }
+  // lit arch windows along the wall
+  g2.globalAlpha = 1; g2.shadowBlur = 6; g2.fillStyle = 'rgba(255,207,74,.75)';
+  const aw = Math.max(4, W*0.012), ah = Hm*0.06, step = W/18;
+  for (let i = 0; i < 18; i++){
+    const x = step*(i + 0.5); if (Math.abs(x - W*0.5) < W*0.03) continue;
+    const flick = 0.7 + 0.3*Math.sin(t*2 + i*1.7);
+    g2.globalAlpha = flick; g2.beginPath(); g2.moveTo(x - aw/2, hY - Hm*0.02); g2.lineTo(x - aw/2, hY - Hm*0.02 - ah*0.6);
+    g2.quadraticCurveTo(x, hY - Hm*0.02 - ah*1.3, x + aw/2, hY - Hm*0.02 - ah*0.6); g2.lineTo(x + aw/2, hY - Hm*0.02); g2.fill();
+  }
+  g2.restore();
+}
 function horizonY(L){ return Math.round(L.hitY*0.5); }
 function drawBackground(t){
   const L = layout(), hY = horizonY(L);
@@ -659,10 +728,7 @@ function drawBackground(t){
   for (const [a0, a1] of SUN_GAPS){ const y0 = sy - r + (a0 + drift)*2*r, y1 = sy - r + (a1 + drift)*2*r; g2.fillRect(W/2 - r, y0, r*2, y1 - y0); }
   g2.restore();
   // minaret skyline with a pink neon horizon
-  const sh = Math.min(90, hY*0.3), top = hY - sh;
-  g2.fillStyle = '#12061f'; g2.beginPath(); g2.moveTo(0, hY);
-  for (const [px, py] of SKYLINE) g2.lineTo(px/100*W, top + py/100*sh);
-  g2.lineTo(W, hY); g2.closePath(); g2.fill();
+  drawMosqueSkyline(hY, t);
   // grid floor rolling toward the player in time with the beat
   g2.fillStyle = '#0a0614'; g2.fillRect(0, hY, W, H - hY);
   const beat = game ? game.beat : 0.6, tt = game ? now() : t;

@@ -1,0 +1,87 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Monoton&family=Cairo:wght@800;900&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#0a0614}
+.wrap{position:relative;width:1200px;height:630px;overflow:hidden;background:linear-gradient(#0a0614 0%,#1a0833 45%,#3a0b4f 62%,#0a0614 62.2%)}
+.sun{position:absolute;left:600px;top:150px;width:360px;height:360px;margin-left:-180px;border-radius:50%;
+ background:linear-gradient(#ffcf4a 0%,#ff7a3d 45%,#ff2fa0 100%);
+ -webkit-mask:linear-gradient(#000 0 52%,transparent 52% 56%,#000 56% 64%,transparent 64% 69%,#000 69% 76%,transparent 76% 82%,#000 82% 87%,transparent 87%);
+ filter:drop-shadow(0 0 40px #ff2fa0aa)}
+.sky{position:absolute;left:0;right:0;top:300px;height:92px}
+.grid{position:absolute;left:-300px;right:-300px;top:392px;height:238px;perspective:300px;overflow:hidden}
+.grid i{position:absolute;inset:0;transform:rotateX(60deg);transform-origin:50% 0;
+ background:linear-gradient(90deg,#3ff3ff 2px,transparent 2px) 0 0/60px 60px,linear-gradient(#ff2fa0 2px,transparent 2px) 0 0/60px 60px;opacity:.7;height:700px}
+.horizon{position:absolute;left:0;right:0;top:390px;height:3px;background:#ff2fa0;box-shadow:0 0 20px #ff2fa0}
+.title{position:absolute;left:0;right:0;top:118px;text-align:center}
+.ar{font-family:Cairo;font-weight:900;font-size:56px;color:#ffcf4a;text-shadow:0 0 14px #ffcf4a,0 0 30px #ff7a3d;line-height:1}
+.chrome{font-family:Audiowide;font-style:italic;font-size:150px;line-height:1.05;letter-spacing:4px;
+ background:linear-gradient(#e6f7ff 0%,#9fd8ff 38%,#fff 49%,#3b1a5c 51%,#ff7ad1 70%,#ffd6f0 100%);-webkit-background-clip:text;color:transparent;
+ -webkit-text-stroke:2px #ffffff66;filter:drop-shadow(0 0 10px #ff2fa0) drop-shadow(0 6px 0 #2a0b3d)}
+.hero{font-family:Monoton;font-size:66px;letter-spacing:16px;color:#3ff3ff;text-shadow:0 0 12px #3ff3ff,0 0 30px #3ff3ff;margin-top:-6px;padding-left:16px}
+.tag{position:absolute;left:0;right:0;bottom:34px;text-align:center;font-family:Audiowide;font-size:28px;color:#fff;letter-spacing:2px;text-shadow:0 0 10px #ff2fa0}
+.tag b{color:#ffcf4a;font-weight:400}
+.skyline{position:absolute;left:0;right:0;top:330px;height:62px;background:#0a0614;
+ clip-path:polygon(0 100%,0 60%,6% 60%,6% 30%,8% 20%,10% 30%,10% 60%,18% 60%,18% 45%,26% 45%,26% 70%,34% 70%,34% 10%,35% 0,36% 10%,36% 70%,62% 70%,62% 40%,70% 40%,70% 55%,80% 55%,80% 15%,81.5% 0,83% 15%,83% 55%,92% 55%,92% 35%,100% 35%,100% 100%)}
+.tri{position:absolute;width:60px;height:52px;clip-path:polygon(50% 0,100% 100%,0 100%,50% 0,50% 14%,10% 93%,90% 93%,50% 14%)}
+.scan{position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 3px,#00000030 3px 4px);box-shadow:inset 0 0 140px #000c}
+</style></head><body><div class="wrap">
+<div style="position:absolute;left:0;right:0;top:0;height:390px;overflow:hidden"><div class="sun"></div></div><canvas id="sk" width="1200" height="392" style="position:absolute;left:0;top:0"></canvas><div class="horizon"></div><div class="grid"><i></i></div>
+<span class="tri" style="left:150px;top:90px;background:#3ff3ff;filter:drop-shadow(0 0 8px #3ff3ff);transform:rotate(-12deg)"></span>
+<span class="tri" style="right:150px;top:60px;background:#ff2fa0;filter:drop-shadow(0 0 8px #ff2fa0);transform:rotate(15deg)"></span>
+<div class="title" style="top:40px"><div class="ar">طبلة</div><div class="chrome">TABLA</div><div class="hero">HERO</div></div>
+<div class="tag">The Arabic drum rhythm game · <b>Doum · Tek · Ka</b></div>
+<div class="scan"></div></div><script>const W=1200,g2=document.getElementById("sk").getContext("2d");
+function minaretPath(P, x, base, h, w){
+  const sh = base - h*0.86;                       // top of the shaft
+  P.rect(x - w/2, sh + h*0.2, w, base - sh - h*0.2);          // lower shaft
+  P.rect(x - w*0.36, sh, w*0.72, h*0.22);                       // upper shaft
+  for (const [f, k] of [[0.56, 0.95], [0.80, 0.7]]){            // balconies with corbels
+    const by = base - h*f, bw = w*(1.1 + k*0.7);
+    P.rect(x - bw/2, by - w*0.28, bw, w*0.28);
+    P.moveTo(x - bw/2, by); P.lineTo(x + bw/2, by); P.lineTo(x + w*0.5, by + w*0.45); P.lineTo(x - w*0.5, by + w*0.45); P.closePath();
+  }
+  const ow = w*0.62, oy = sh;                                   // onion top
+  P.moveTo(x - ow, oy); P.bezierCurveTo(x - ow*1.5, oy - h*0.05, x - ow*0.3, oy - h*0.09, x, oy - h*0.13);
+  P.bezierCurveTo(x + ow*0.3, oy - h*0.09, x + ow*1.5, oy - h*0.05, x + ow, oy); P.closePath();
+  P.rect(x - 0.6, oy - h*0.16, 1.2, h*0.04);                    // finial
+}
+function domePath(P, x, base, dw, dh){
+  P.rect(x - dw*0.5, base - dh*0.38, dw, dh*0.38);              // drum
+  const y = base - dh*0.38;
+  P.moveTo(x - dw*0.5, y); P.bezierCurveTo(x - dw*0.62, y - dh*0.45, x - dw*0.2, y - dh*0.55, x, y - dh*0.68);
+  P.bezierCurveTo(x + dw*0.2, y - dh*0.55, x + dw*0.62, y - dh*0.45, x + dw*0.5, y); P.closePath();
+  P.rect(x - 0.6, y - dh*0.78, 1.2, dh*0.1);
+}
+function drawMosqueSkyline(hY, t){
+  const Hm = Math.min(hY*0.62, 240), w = Math.max(6, Math.min(W*0.024, 13));
+  const back = new Path2D(), front = new Path2D(), crescents = [];
+  // far layer: slim minarets flanking the sun
+  for (const [fx, fh] of [[0.36, 0.62], [0.64, 0.62]]){ minaretPath(back, fx*W, hY, Hm*fh, w*0.7); crescents.push([fx*W, hY - Hm*fh*0.99, w*0.7, 0.7]); }
+  domePath(back, W*0.5, hY, W*0.24, Hm*0.5);
+  // near layer
+  front.rect(0, hY - Hm*0.12, W, Hm*0.12);                       // arcaded wall
+  for (const [fx, fh] of [[0.07, 0.98], [0.23, 0.74], [0.77, 0.78], [0.93, 0.95]]){ minaretPath(front, fx*W, hY, Hm*fh, w); crescents.push([fx*W, hY - Hm*fh*0.99, w, 1]); }
+  domePath(front, W*0.145, hY, W*0.13, Hm*0.34); domePath(front, W*0.855, hY, W*0.13, Hm*0.34);
+  g2.save();
+  g2.fillStyle = '#2a0c3e'; g2.fill(back);
+  g2.shadowColor = '#ff2fa0'; g2.shadowBlur = 10; g2.strokeStyle = 'rgba(255,47,160,.55)'; g2.lineWidth = 1; g2.stroke(back);
+  g2.shadowBlur = 0; g2.fillStyle = '#12061f'; g2.fill(front);
+  g2.shadowColor = '#3ff3ff'; g2.shadowBlur = 8; g2.strokeStyle = 'rgba(63,243,255,.5)'; g2.stroke(front);
+  // crescents on every finial
+  g2.shadowColor = '#ffcf4a'; g2.shadowBlur = 8; g2.fillStyle = '#ffcf4a';
+  for (const [cx, cy, cw, a] of crescents){
+    const r = cw*0.42; g2.globalAlpha = a;
+    g2.beginPath(); g2.arc(cx, cy - r*0.4, r, 0, Math.PI*2); g2.arc(cx + r*0.45, cy - r*0.6, r*0.82, 0, Math.PI*2, true); g2.fill('evenodd');
+  }
+  // lit arch windows along the wall
+  g2.globalAlpha = 1; g2.shadowBlur = 6; g2.fillStyle = 'rgba(255,207,74,.75)';
+  const aw = Math.max(4, W*0.012), ah = Hm*0.06, step = W/18;
+  for (let i = 0; i < 18; i++){
+    const x = step*(i + 0.5); if (Math.abs(x - W*0.5) < W*0.03) continue;
+    const flick = 0.7 + 0.3*Math.sin(t*2 + i*1.7);
+    g2.globalAlpha = flick; g2.beginPath(); g2.moveTo(x - aw/2, hY - Hm*0.02); g2.lineTo(x - aw/2, hY - Hm*0.02 - ah*0.6);
+    g2.quadraticCurveTo(x, hY - Hm*0.02 - ah*1.3, x + aw/2, hY - Hm*0.02 - ah*0.6); g2.lineTo(x + aw/2, hY - Hm*0.02); g2.fill();
+  }
+  g2.restore();
+}
+drawMosqueSkyline(390,0.4);</script></body></html>
