@@ -115,6 +115,11 @@
   .hsBtn{font-family:Audiowide,"Trebuchet MS",sans-serif;font-size:15px;letter-spacing:2px;color:#3ff3ff;background:rgba(10,6,20,.8);border:2px solid #3ff3ff;border-radius:8px;
     padding:10px 26px;min-height:44px;min-width:200px;box-shadow:0 0 10px #3ff3ff88,inset 0 0 10px #3ff3ff44;text-shadow:0 0 8px #3ff3ff}
   .hsBtn:active{filter:brightness(1.3)}
+  .btnRow{display:flex;gap:8px;width:100%;max-width:420px}
+  .btnRow .hsBtn{flex:1;min-width:0;padding:10px 6px;font-size:13px;letter-spacing:1px}
+  #howBtn{border-color:#ff2fa0;color:#ff2fa0;text-shadow:0 0 8px #ff2fa0;box-shadow:0 0 10px #ff2fa088,inset 0 0 10px #ff2fa044}
+  #tutOverlay{position:fixed;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));display:flex;justify-content:center;padding:0 24px;z-index:10}
+  #tutOverlay .big{max-width:280px;margin:0}
   .picker{direction:ltr;display:flex;align-items:stretch;gap:8px;width:100%;max-width:420px;margin:0 0 10px}
   .picker button{flex:0 0 44px;min-height:52px;border-radius:8px;border:2px solid #ffcf4a;background:rgba(10,6,20,.8);color:#ffcf4a;font-size:26px;line-height:1;box-shadow:0 0 10px #ffcf4a66;padding:0}
   .picker button:active{filter:brightness(1.4)}
@@ -122,6 +127,9 @@
   .trkAr{font-family:Cairo,system-ui,sans-serif;font-weight:900;font-size:18px;line-height:1.2;color:#ffcf4a;text-shadow:0 0 8px #ffcf4a88;direction:rtl}
   .trkEn{font-family:Audiowide,"Trebuchet MS",sans-serif;font-size:12px;letter-spacing:1px;color:#fff;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
   #trkCard.locked{opacity:.55}
+  #trkCard{cursor:pointer}
+  #trkCard.playing{border-color:#ffcf4a;box-shadow:0 0 14px #ffcf4a99,inset 0 0 14px #ffcf4a55}
+  #trkCard.playing .trkAr::before{content:'♪ '}
   .unlock{font-family:Audiowide,"Trebuchet MS",sans-serif;color:#3ff3ff;text-shadow:0 0 10px #3ff3ff;text-align:center;margin:4px 0 10px;font-size:15px}
   html[dir=rtl] .unlock{font-family:Cairo,sans-serif;font-weight:800}
   html[dir=rtl] .hsBtn{font-family:Cairo,sans-serif;font-weight:800;letter-spacing:0}
@@ -140,12 +148,14 @@
   <p class="sub" data-i="sub"></p>
   <button class="big" id="playBtn" data-i="play"></button>
   <div class="picker"><button id="prevTrk" aria-label="Previous track">‹</button><div id="trkCard" aria-live="polite"><div class="trkAr" id="trkAr"></div><div class="trkEn" id="trkEn"></div></div><button id="nextTrk" aria-label="Next track">›</button></div>
-  <button class="hsBtn" id="hsBtn" data-i="highscores"></button>
+  <div class="btnRow"><button class="hsBtn" id="howBtn" data-i="howTo"></button><button class="hsBtn" id="hsBtn" data-i="highscores"></button></div>
   <div class="menuFoot">
     <a id="badge" href="https://30products30days.com" target="_blank" rel="noopener"><img src="badge.svg" width="200" height="34" alt="Part of 30 Products 30 Days" style="display:block"></a>
     <a class="pill qahwa hidden" id="qahwa" target="_blank" rel="noopener">☕ <span data-i="qahwa"></span></a>
   </div>
 </div>
+
+<div id="tutOverlay" class="hidden"><button class="big" id="tutDone" data-i="gotIt"></button></div>
 
 <div id="pause" class="screen hidden">
   <h1 data-i="paused"></h1>
@@ -215,11 +225,41 @@ function updateStageLine(){
   document.getElementById('trkEn').textContent = (tk ? tk.titleEn + ' · ' : '') + r.en + ' · ' + (tk ? Math.round(tk.bpm) : r.bpm) + (W > 400 ? ' BPM' : '');
   document.getElementById('trkCard').classList.remove('locked');
 }
+// ---------- Track preview in the selector ----------
+let preview = null;
+function stopPreview(){
+  if (!preview) return;
+  const p = preview; preview = null;
+  try { p.g.gain.cancelScheduledValues(ctx.currentTime); p.g.gain.setTargetAtTime(0, ctx.currentTime, 0.08); } catch {}
+  setTimeout(() => { try { p.g.disconnect(); (p.nodes || []).forEach(n => n.stop()); } catch {} }, 600);
+  document.getElementById('trkCard').classList.remove('playing');
+}
+async function playPreview(i){
+  initAudio(); stopPreview();
+  const r = STAGES[i], p = { g: ctx.createGain(), nodes: [] }; preview = p;
+  p.g.connect(master); document.getElementById('trkCard').classList.add('playing');
+  const LEN = 12;
+  if (r.track){
+    let buf = trackBufs[r.track.url];
+    if (!buf){ const keep = TRACK; TRACK = r.track; try { buf = await loadTrack(); } catch { buf = null; } TRACK = keep; trackBuf = null; }
+    if (preview !== p || !buf) return;
+    const t = ctx.currentTime + 0.05, s = ctx.createBufferSource(); s.buffer = buf; s.connect(p.g);
+    p.g.gain.setValueAtTime(0, t); p.g.gain.linearRampToValueAtTime(0.9, t + 0.6); p.g.gain.setValueAtTime(0.9, t + LEN - 1.5); p.g.gain.linearRampToValueAtTime(0, t + LEN);
+    s.start(t, buf.duration*0.33, LEN); p.nodes.push(s);
+  } else {
+    const t = ctx.currentTime + 0.1, beat = 60/r.bpm, bars = Math.ceil(LEN/(beat*4));
+    p.g.gain.setValueAtTime(0.9, t); p.g.gain.setValueAtTime(0.9, t + bars*beat*4 - 1); p.g.gain.linearRampToValueAtTime(0, t + bars*beat*4);
+    scheduleBacking(t, beat, bars, p.g, r);
+    for (let b = 0; b < bars; b++) for (let k = 0; k < 16; k++){ const c = r.normal[k]; if (c !== '.') stroke(c, t + (b*16 + k)*beat/4, p.g, 0.7); }
+  }
+  setTimeout(() => { if (preview === p) stopPreview(); }, (LEN + 0.5)*1000);
+}
 function stepStage(d){
   let i = stageCur;
   do { i = (i + d + STAGES.length) % STAGES.length; } while (!available(i) && i !== stageCur);
-  setStage(i); track('track_select', { rhythm: STAGES[i].id });
+  setStage(i); track('track_select', { rhythm: STAGES[i].id }); playPreview(i);
 }
+document.getElementById('trkCard').onclick = () => { if (preview) stopPreview(); else playPreview(stageCur); };
 const LANES = ['K','D','T'];               // screen order: left, centre, right
 // ---------- Config ----------
 const SCORES_API = /(^|\.)tablahero\.com$/.test(location.hostname) ? '/api' : '';   // same-origin worker on tablahero.com; local table elsewhere
@@ -234,9 +274,9 @@ const STR = {
     Doum:'Doum', Tek:'Tek', Ka:'Ka', glyph:{D:'D',T:'T',K:'K'},
     perfect:'PERFECT', great:'GREAT', good:'GOOD', miss:'MISS', levels:['Easy','Normal','Hard','Master'],
     levelUp:'LEVEL UP', easing:'EASING OFF', dancer:'A DANCER JOINS!', roll:'ROLL', rollBig:'ROLL!', rollMiss:'ROLL MISSED',
-    circle:'↻ CIRCLE THE DRUM', half:'HALF SWEEP', full:'FULL CIRCLE!', sweepMiss:'SWEEP MISSED', combo:'combo', streak:'STREAK', maqsum:'Maqsum', bpm:'BPM', stage:'Rhythm', unlocked:'New rhythm unlocked', next:'NEXT', replay:'Replay', needAcc:'Reach 70% accuracy to unlock the next rhythm', allDone:'Every rhythm unlocked!',
+    circle:'↻ CIRCLE THE DRUM', half:'HALF SWEEP', full:'FULL CIRCLE!', sweepMiss:'SWEEP MISSED', combo:'combo', streak:'STREAK', maqsum:'Maqsum', bpm:'BPM', howTo:'How to play', gotIt:'GOT IT', tutTitle:'HOW TO PLAY', stage:'Rhythm', unlocked:'New rhythm unlocked', next:'NEXT', replay:'Replay', needAcc:'Reach 70% accuracy to unlock the next rhythm', allDone:'Every rhythm unlocked!',
     Score:'Score', Accuracy:'Accuracy', 'Max combo':'Max combo', 'Top level':'Top level', Best:'Best', Perfect:'Perfect', Great:'Great', Good:'Good', Miss:'Miss', 'Bonus moves':'Bonus moves', 'Bonus points':'Bonus points',
-    tut:[['Doum','Tap the centre: deep bass'],['Tek','Tap the right rim: sharp and bright'],['Ka','Tap the left rim: softer click'],['Maqsum','Doum Tek – Tek Doum – Tek –'],['Finger roll','Tap fast while the ROLL bar passes'],['Sweep','Trace a circle around the drum']] },
+    tut:[['Doum','Tap the centre: deep bass'],['Tek','Tap the right rim: sharp and bright'],['Ka','Tap the left rim: softer click'],['Timing','Hit as each note touches the line'],['Maqsum','Doum Tek – Tek Doum – Tek –'],['Finger roll','Tap fast while the ROLL bar passes'],['Sweep','Trace a circle around the drum']] },
   ar:{ title:'بطل الطبلة - Tabla Hero', tTop:'طبلة', tSub:'بطل', tAlt:'TABLA HERO', sub:'انقر كا ودُم وتَك عندما تصل إلى الخط.', play:'ابدأ', again:'العب مجدداً', menu:'القائمة', loading:'جارٍ تحميل الموسيقى…',
     highscores:'أفضل النتائج', back:'رجوع', paused:'إيقاف مؤقت', resume:'متابعة', restart:'إعادة', quit:'العودة إلى القائمة',
     saveTitle:'احفظ نتيجتك', save:'احفظ', saved:'تم الحفظ!', name:'اسمك', noScores:'لا توجد نتائج بعد. كن الأول!',
@@ -244,9 +284,9 @@ const STR = {
     Doum:'دُم', Tek:'تَك', Ka:'كا', glyph:{D:'د',T:'ت',K:'ك'},
     perfect:'ممتاز', great:'رائع', good:'جيد', miss:'فاتتك', levels:['سهل','عادي','صعب','محترف'],
     levelUp:'مستوى أعلى', easing:'تخفيف', dancer:'انضمت راقصة!', roll:'رولّ', rollBig:'رولّ!', rollMiss:'فاتك الرولّ',
-    circle:'↻ ارسم دائرة حول الطبلة', half:'نصف دائرة', full:'دائرة كاملة!', sweepMiss:'فاتتك الدائرة', combo:'سلسلة', streak:'سلسلة', maqsum:'مقسوم', bpm:'نبضة/د', stage:'الإيقاع', unlocked:'إيقاع جديد مفتوح', next:'التالي', replay:'أعد', needAcc:'حقق دقة 70٪ لفتح الإيقاع التالي', allDone:'فتحت كل الإيقاعات!',
+    circle:'↻ ارسم دائرة حول الطبلة', half:'نصف دائرة', full:'دائرة كاملة!', sweepMiss:'فاتتك الدائرة', combo:'سلسلة', streak:'سلسلة', maqsum:'مقسوم', bpm:'نبضة/د', howTo:'طريقة اللعب', gotIt:'فهمت', tutTitle:'طريقة اللعب', stage:'الإيقاع', unlocked:'إيقاع جديد مفتوح', next:'التالي', replay:'أعد', needAcc:'حقق دقة 70٪ لفتح الإيقاع التالي', allDone:'فتحت كل الإيقاعات!',
     Score:'النتيجة', Accuracy:'الدقة', 'Max combo':'أطول سلسلة', 'Top level':'أعلى مستوى', Best:'الأفضل', Perfect:'ممتاز', Great:'رائع', Good:'جيد', Miss:'فائت', 'Bonus moves':'حركات إضافية', 'Bonus points':'نقاط إضافية',
-    tut:[['دُم','انقر الوسط: صوت عميق'],['تَك','انقر الحافة اليمنى: صوت حاد'],['كا','انقر الحافة اليسرى: نقرة أخف'],['مقسوم','دُم تَك – تَك دُم – تَك –'],['رولّ الأصابع','انقر بسرعة أثناء مرور شريط الرولّ'],['الدائرة','ارسم دائرة حول الطبلة']] },
+    tut:[['دُم','انقر الوسط: صوت عميق'],['تَك','انقر الحافة اليمنى: صوت حاد'],['كا','انقر الحافة اليسرى: نقرة أخف'],['التوقيت','انقر عندما تلمس النغمة الخط'],['مقسوم','دُم تَك – تَك دُم – تَك –'],['رولّ الأصابع','انقر بسرعة أثناء مرور شريط الرولّ'],['الدائرة','ارسم دائرة حول الطبلة']] },
 };
 let LANG = (() => { try { return localStorage.getItem('dh_lang') === 'ar' ? 'ar' : 'en'; } catch { return 'en'; } })();
 const tr = k => STR[LANG][k] ?? STR.en[k] ?? k;
@@ -482,45 +522,50 @@ function now(){
 }
 
 // ---------- Home-screen tutorial (silent attract loop) ----------
-const TUT_BAR = 2.4, TUT_BARS = 6;
+const TUT_BAR = 2.4, TUT_BARS = 7;
+let tutFull = false;
 function startTutorial(){
   const beat = 0.6, s16 = beat/4, notes = [], bonus = [];
   const add = (bar, pat) => { for (let i = 0; i < 16; i++) if (pat[i] !== '.') notes.push({ lane:pat[i], t:(bar*16+i)*s16, judged:null }); };
-  add(0, 'D.......D.......'); add(1, '....T.......T...'); add(2, '..K...K...K...K.'); add(3, 'D.T...T.D...T...');
-  bonus.push({ type:'roll', lane:'K', t:4*TUT_BAR + 2*beat, dur:beat, taps:0, done:false });
-  add(4, 'D.......');
-  bonus.push({ type:'sweep', t:5*TUT_BAR, dur:4*beat, best:0, done:false });
+  add(0, 'D.......D.......'); add(1, '....T.......T...'); add(2, '..K...K...K...K.'); add(3, 'D...T...D...T...'); add(4, 'D.T...T.D...T...');
+  bonus.push({ type:'roll', lane:'K', t:5*TUT_BAR + 2*beat, dur:beat, taps:0, done:false });
+  add(5, 'D.......');
+  bonus.push({ type:'sweep', t:6*TUT_BAR, dur:4*beat, best:0, done:false });
   game = { tutorial:true, demo:true, t0: performance.now()/1000 + 0.3, beat, bpm:100, notes, bonus, bars:TUT_BARS, nextBar:TUT_BARS, phase:0,
            level:0, peak:0, levelMsg:null, bonusPts:0, bonusHits:0, score:0, combo:0, maxCombo:0, counts:{perfect:0,great:0,good:0,miss:0},
-           msg:null, travel:1.5, end:Infinity };
+           msg:null, travel:1.5, end:Infinity, full:tutFull };
 }
 function drawTutorial(L, t){
   if (!game || !game.tutorial) return;
   const i = Math.max(0, Math.min(TUT_BARS-1, Math.floor((t + 1.0)/TUT_BAR)));
   const [head, body] = tr('tut')[i];
   // compact card that sits below the menu buttons and never covers them
-  const hs = document.getElementById('hsBtn').getBoundingClientRect();
-  const ch = 70, top = Math.max(hs.bottom + 10, Math.min(L.hitY*0.74 - ch/2, L.hitY - ch - 8));
-  const w = Math.min(W - 24, 360);
+  const full = game.full, ch = full ? 96 : 70;
+  let top;
+  if (full) top = Math.max(18, H*0.06);
+  else { const hs = document.getElementById('hsBtn').getBoundingClientRect(); top = Math.max(hs.bottom + 10, Math.min(L.hitY*0.74 - ch/2, L.hitY - ch - 8)); }
+  const w = Math.min(W - 24, 380);
   g2.save(); g2.textAlign = 'center'; g2.textBaseline = 'middle';
-  g2.fillStyle = 'rgba(10,6,20,.8)'; g2.strokeStyle = 'rgba(63,243,255,.6)'; g2.lineWidth = 1.5;
+  g2.fillStyle = 'rgba(10,6,20,.85)'; g2.strokeStyle = full ? 'rgba(255,47,160,.8)' : 'rgba(63,243,255,.6)'; g2.lineWidth = full ? 2 : 1.5;
   g2.beginPath(); g2.roundRect ? g2.roundRect(W/2 - w/2, top, w, ch, 14) : g2.rect(W/2 - w/2, top, w, ch); g2.fill(); g2.stroke();
-  g2.fillStyle = '#ffcf4a'; g2.shadowColor = '#ffcf4a'; g2.shadowBlur = 10; g2.font = `900 22px ${FONT()}`; g2.fillText(head, W/2, top + 17); g2.shadowBlur = 0;
-  g2.fillStyle = '#f6ead2'; g2.font = `700 ${W < 360 ? 13 : 15}px ${FONT()}`; g2.fillText(body, W/2, top + 40, w - 16);
+  if (full){ g2.fillStyle = '#ff2fa0'; g2.font = `400 12px ${FONT()}`; g2.fillText(`${tr('tutTitle')} · ${i+1}/${TUT_BARS}`, W/2, top + 14); }
+  const o = full ? 14 : 0;
+  g2.fillStyle = '#ffcf4a'; g2.shadowColor = '#ffcf4a'; g2.shadowBlur = 10; g2.font = `900 ${full ? 28 : 22}px ${FONT()}`; g2.fillText(head, W/2, top + 17 + o); g2.shadowBlur = 0;
+  g2.fillStyle = '#f6ead2'; g2.font = `700 ${W < 360 ? 13 : full ? 16 : 15}px ${FONT()}`; g2.fillText(body, W/2, top + 42 + o, w - 16);
   // step dots
-  for (let k = 0; k < TUT_BARS; k++){ g2.fillStyle = k === i ? '#ff2fa0' : 'rgba(255,255,255,.3)'; g2.beginPath(); g2.arc(W/2 + (k - (TUT_BARS-1)/2)*12, top + 60, 3, 0, Math.PI*2); g2.fill(); }
+  for (let k = 0; k < TUT_BARS; k++){ g2.fillStyle = k === i ? '#ff2fa0' : 'rgba(255,255,255,.3)'; g2.beginPath(); g2.arc(W/2 + (k - (TUT_BARS-1)/2)*12, top + ch - 10, 3, 0, Math.PI*2); g2.fill(); }
   g2.restore();
   // simulate the bonus moves
   for (const b of game.bonus){
     if (t < b.t || t > b.t + b.dur) continue;
-    if (b.type === 'roll'){ if (Math.floor(t*14) !== b.lastTap){ b.lastTap = Math.floor(t*14); b.taps++; pads.K = 1; } }
+    if (b.type === 'roll'){ if (Math.floor(t*14) !== b.lastTap){ b.lastTap = Math.floor(t*14); b.taps++; pads.K = 1; if (game.full && ctx) stroke('K', 0, master, 0.5); } }
     else b.best = (t - b.t)/b.dur*2*Math.PI;
   }
   if (t > TUT_BARS*TUT_BAR + 0.4) startTutorial();
 }
 
 async function startGame(demo){
-  initAudio();
+  initAudio(); stopPreview();
   const stage = STAGES[stageCur];
   S.rhythm = stage.id; S.bpm = stage.bpm; S.back = stage.track ? 'track' : 'synth';
   if (stage.track){ TRACK = stage.track; trackBuf = trackBufs[TRACK.url] || null; }
@@ -1278,7 +1323,7 @@ function frame(){
     }
     for (const n of game.notes){
       if (n.judged) continue;
-      if (game.demo){ if (t >= n.t && game.autoplay){ judge(n, 'perfect'); pads[n.lane] = 1; } else if (t >= n.t){ n.judged = 'perfect'; pads[n.lane] = 1; fx.push({x:L.laneX(LANES.indexOf(n.lane)),y:L.hitY,c:LANE_COLOR[n.lane],t:tn,big:false}); } }
+      if (game.demo){ if (t >= n.t && game.full){ judge(n, 'perfect'); pads[n.lane] = 1; if (ctx) stroke(n.lane, 0, master, 0.8); fx.push({x:L.laneX(LANES.indexOf(n.lane)),y:L.hitY,c:LANE_COLOR[n.lane],t:tn,big:false}); } else if (t >= n.t && game.autoplay){ judge(n, 'perfect'); pads[n.lane] = 1; } else if (t >= n.t){ n.judged = 'perfect'; pads[n.lane] = 1; fx.push({x:L.laneX(LANES.indexOf(n.lane)),y:L.hitY,c:LANE_COLOR[n.lane],t:tn,big:false}); } }
       else if (t > n.t + WIN.good) judge(n, 'miss');
       if (n.t > t + 0.2) break;
     }
@@ -1405,7 +1450,16 @@ document.getElementById('pauseBtn').onclick = pauseGame;
 document.getElementById('resumeBtn').onclick = resumeGame;
 document.getElementById('restartBtn').onclick = async () => { track('game_restart'); stopGame(); game = null; await ctx.resume(); startGame(false); };
 document.getElementById('quitBtn').onclick = quitToMenu;
-document.getElementById('hsBtn').onclick = () => { track('view_high_scores'); SCREENS.forEach(s => document.getElementById(s).classList.toggle('hidden', s !== 'scores')); renderScores('hsTable', 'hsNote'); };
+document.getElementById('hsBtn').onclick = () => { stopPreview(); track('view_high_scores'); SCREENS.forEach(s => document.getElementById(s).classList.toggle('hidden', s !== 'scores')); renderScores('hsTable', 'hsNote'); };
+function openTutorial(){
+  initAudio(); stopPreview(); tutFull = true; track('tutorial_open');
+  SCREENS.forEach(s => document.getElementById(s).classList.add('hidden'));
+  document.getElementById('tutOverlay').classList.remove('hidden');
+  startTutorial();
+}
+function closeTutorial(){ tutFull = false; document.getElementById('tutOverlay').classList.add('hidden'); show('menu'); }
+document.getElementById('howBtn').onclick = openTutorial;
+document.getElementById('tutDone').onclick = () => { track('tutorial_done'); closeTutorial(); };
 document.getElementById('hsBack').onclick = () => show('menu');
 document.getElementById('langBtn').onclick = () => { LANG = LANG === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('dh_lang', LANG); } catch {} applyLang(); track('language_change', { language: LANG }); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(); });
